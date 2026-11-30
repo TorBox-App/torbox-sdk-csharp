@@ -333,23 +333,33 @@ Get Web Download Cached Availability Batch
 
 <a id="getwebdownloadlist"></a>
 # **GetWebDownloadList**
-> GetWebDownloadListResponse GetWebDownloadList (long id = null, bool bypassCache = null, long offset = null, long limit = null, bool files = null, bool active = null)
+> GetWebDownloadListResponse GetWebDownloadList (long id = null, bool bypassCache = null, long offset = null, long limit = null, bool files = null, bool active = null, bool cached = null, bool airlocked = null, bool hasTags = null, List<string> tag = null, string tagMatch = null, List<string> downloadState = null, List<string> progress = null, List<string> downloadSpeed = null, List<string> eta = null, List<string> size = null)
 
 Get Web Download List
 
-### Overview  Gets the user's web download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live web downloads.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+### Overview  Gets the user's web download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live web downloads.  Without an `id`, the `data` key is a list of web downloads. With an `id`, it is that one web download as an object, not a list of one.  A field that has no value is `null`. The by id example shows as `null` every field of a web download that can be, and inside `files` both `md5` and `opensubtitles_hash` can be `null`.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a web download is returned only when it matches all of them, for example `?download_state=downloading&size=gt:1073741824`. `offset` and `limit` then page through the matching web downloads.  - Without filters, the list may return one more item than `limit` (`limit + 1`). With a filter set it returns at most `limit` web downloads.  - `tag` can be repeated (`?tag=favorite&tag=important`). With `tag_match=any`, the default, a web download needs at least one of the tags. With `tag_match=all` it needs every one of them. Tags are compared ignoring case.  - `download_state` can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example `failed (uploading)`: `failed` alone does not match it. Common states are `downloading`, `cached`, `unpacking`, `decrypting`, `validating`, `transcoding`, `processing`, `completed`, `missing`, `expired`, `reported missing`, and failures named after the hoster, such as `failed (Mediafire Download)`.  - The number filters (`progress`, `download_speed`, `eta` and `size`) take `op:number` values, where `op` is `gt` (greater than), `gte` (at least), `lt` (less than), `lte` (at most) or `eq` (equal to). Repeat a filter to combine comparisons: `?eta=gte:60&eta=lt:3600` returns web downloads with an ETA of at least one minute and under one hour. Every comparison must hold. `progress` accepts decimals (`progress=gte:0.5`); the other filters take whole numbers. A web download with no value for the field never matches. `eq` compares decimals exactly, so on `progress` it is meant for `eq:0` and `eq:1`.  - Bounds that contradict each other, such as `progress=gt:0.9&progress=lt:0.1`, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with `bypass_cache=true`.  - `id` ignores every filter.  - Torrent-only filters (`private`, `seed`, `has_magnet`, `seeds`, `peers`, `upload_speed`, `ratio`) do not apply here and are ignored.  - A value of the wrong type, such as `size=gt:abc`, `size=100` (no operator), `size=gt:1.5` (a decimal for a whole-number field) or `tag_match=some`, returns a 422 response in FastAPI's validation error format (`{\"detail\": [...]}`), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
 
 
 ### Parameters
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **id** | **long** | Determines the torrent requested, will return an object rather than list. Optional. | [optional]  |
+| **id** | **long** | Determines the web download requested, will return an object rather than list. Filters are ignored. Optional. | [optional]  |
 | **bypassCache** | **bool** | Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. | [optional] [default to false] |
-| **offset** | **long** | Determines the offset of items to get from the database. Default is 0. Optional. | [optional] [default to 0] |
-| **limit** | **long** | Determines the number of items to recieve per request. Default is 1000. Optional. | [optional] [default to 1000] |
+| **offset** | **long** | Determines the offset of items to get from the database. With filters, it skips that many matching web downloads. Default is 0. Optional. | [optional] [default to 0] |
+| **limit** | **long** | Determines the number of items to recieve per request. Default is 1000. Without filters, up to one more item may be returned. Optional. | [optional] [default to 1000] |
 | **files** | **bool** | Exclude files from response. Optional | [optional] [default to true] |
-| **active** | **bool** | Shows only active downloads. Optional | [optional]  |
+| **active** | **bool** | Shows only active (true) or only inactive (false) downloads. Optional. | [optional]  |
+| **cached** | **bool** | Shows only cached (true) or only uncached (false) web downloads. Optional. | [optional]  |
+| **airlocked** | **bool** | Shows only airlocked (true) or only not airlocked (false) web downloads. Optional. | [optional]  |
+| **hasTags** | **bool** | Shows only web downloads with at least one tag (true), or with no tags (false). Optional. | [optional]  |
+| **tag** | [**List&lt;string&gt;**](string.md) | Shows only web downloads with these tags, ignoring case. Repeat it for several tags. Optional. | [optional]  |
+| **tagMatch** | **string** | How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. | [optional] [default to any] |
+| **downloadState** | [**List&lt;string&gt;**](string.md) | Shows only web downloads in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. | [optional]  |
+| **progress** | [**List&lt;string&gt;**](string.md) | Shows only web downloads whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. | [optional]  |
+| **downloadSpeed** | [**List&lt;string&gt;**](string.md) | Shows only web downloads whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. | [optional]  |
+| **eta** | [**List&lt;string&gt;**](string.md) | Shows only web downloads whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. | [optional]  |
+| **size** | [**List&lt;string&gt;**](string.md) | Shows only web downloads whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. | [optional]  |
 
 ### Return type
 

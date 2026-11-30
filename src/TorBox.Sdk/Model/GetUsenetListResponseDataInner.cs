@@ -59,9 +59,9 @@ namespace TorBox.Sdk.Model
         /// <param name="tags">tags</param>
         /// <param name="airlocked">airlocked</param>
         [JsonConstructor]
-        public GetUsenetListResponseDataInner(Option<long?> id = default, Option<string?> createdAt = default, Option<string?> updatedAt = default, Option<string?> authId = default, Option<string?> name = default, Option<string?> hash = default, Option<string?> downloadState = default, Option<decimal?> downloadSpeed = default, Option<string?> originalUrl = default, Option<decimal?> eta = default, Option<decimal?> progress = default, Option<long?> size = default, Option<string?> downloadId = default, Option<List<GetTorrentListResponseDataInnerFilesInner>?> files = default, Option<bool?> active = default, Option<bool?> cached = default, Option<bool?> downloadPresent = default, Option<bool?> downloadFinished = default, Option<string?> expiresAt = default, Option<decimal?> server = default, Option<string?> cachedAt = default, Option<List<string>?> alternativeHashes = default, Option<List<string>?> tags = default, Option<bool?> airlocked = default)
+        public GetUsenetListResponseDataInner(long id, Option<string?> createdAt = default, Option<string?> updatedAt = default, Option<string?> authId = default, Option<string?> name = default, Option<string?> hash = default, Option<string?> downloadState = default, Option<decimal?> downloadSpeed = default, Option<string?> originalUrl = default, Option<decimal?> eta = default, Option<decimal?> progress = default, Option<long?> size = default, Option<string?> downloadId = default, Option<List<GetTorrentListResponseDataInnerFilesInner>?> files = default, Option<bool?> active = default, Option<bool?> cached = default, Option<bool?> downloadPresent = default, Option<bool?> downloadFinished = default, Option<string?> expiresAt = default, Option<decimal?> server = default, Option<string?> cachedAt = default, Option<List<string>?> alternativeHashes = default, Option<List<string>?> tags = default, Option<bool?> airlocked = default)
         {
-            IdOption = id;
+            Id = id;
             CreatedAtOption = createdAt;
             UpdatedAtOption = updatedAt;
             AuthIdOption = authId;
@@ -91,17 +91,10 @@ namespace TorBox.Sdk.Model
         partial void OnCreated();
 
         /// <summary>
-        /// Used to track the state of Id
-        /// </summary>
-        [JsonIgnore]
-        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<long?> IdOption { get; private set; }
-
-        /// <summary>
         /// Gets or Sets Id
         /// </summary>
         [JsonPropertyName("id")]
-        public long? Id { get { return this.IdOption.Value; } set { this.IdOption = new(value); } }
+        public long Id { get; set; }
 
         /// <summary>
         /// Used to track the state of CreatedAt
@@ -553,7 +546,7 @@ namespace TorBox.Sdk.Model
                             downloadSpeed = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "original_url":
-                            originalUrl = new Option<string?>(utf8JsonReader.GetString()!);
+                            originalUrl = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "eta":
                             eta = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
@@ -583,13 +576,13 @@ namespace TorBox.Sdk.Model
                             downloadFinished = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
                         case "expires_at":
-                            expiresAt = new Option<string?>(utf8JsonReader.GetString()!);
+                            expiresAt = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "server":
                             server = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "cached_at":
-                            cachedAt = new Option<string?>(utf8JsonReader.GetString()!);
+                            cachedAt = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "alternative_hashes":
                             alternativeHashes = new Option<List<string>?>(JsonSerializer.Deserialize<List<string>>(ref utf8JsonReader, jsonSerializerOptions)!);
@@ -605,6 +598,9 @@ namespace TorBox.Sdk.Model
                     }
                 }
             }
+
+            if (!id.IsSet)
+                throw new JsonException("Property is required for class GetUsenetListResponseDataInner: id.");
 
             if (id.IsSet && id.Value == null)
                 throw new JsonException("Property is not nullable for class GetUsenetListResponseDataInner: id.");
@@ -629,9 +625,6 @@ namespace TorBox.Sdk.Model
 
             if (downloadSpeed.IsSet && downloadSpeed.Value == null)
                 throw new JsonException("Property is not nullable for class GetUsenetListResponseDataInner: download_speed.");
-
-            if (originalUrl.IsSet && originalUrl.Value == null)
-                throw new JsonException("Property is not nullable for class GetUsenetListResponseDataInner: original_url.");
 
             if (eta.IsSet && eta.Value == null)
                 throw new JsonException("Property is not nullable for class GetUsenetListResponseDataInner: eta.");
@@ -660,15 +653,6 @@ namespace TorBox.Sdk.Model
             if (downloadFinished.IsSet && downloadFinished.Value == null)
                 throw new JsonException("Property is not nullable for class GetUsenetListResponseDataInner: download_finished.");
 
-            if (expiresAt.IsSet && expiresAt.Value == null)
-                throw new JsonException("Property is not nullable for class GetUsenetListResponseDataInner: expires_at.");
-
-            if (server.IsSet && server.Value == null)
-                throw new JsonException("Property is not nullable for class GetUsenetListResponseDataInner: server.");
-
-            if (cachedAt.IsSet && cachedAt.Value == null)
-                throw new JsonException("Property is not nullable for class GetUsenetListResponseDataInner: cached_at.");
-
             if (alternativeHashes.IsSet && alternativeHashes.Value == null)
                 throw new JsonException("Property is not nullable for class GetUsenetListResponseDataInner: alternative_hashes.");
 
@@ -678,7 +662,7 @@ namespace TorBox.Sdk.Model
             if (airlocked.IsSet && airlocked.Value == null)
                 throw new JsonException("Property is not nullable for class GetUsenetListResponseDataInner: airlocked.");
 
-            return new GetUsenetListResponseDataInner(id, createdAt, updatedAt, authId, name, hash, downloadState, downloadSpeed, originalUrl, eta, progress, size, downloadId, files, active, cached, downloadPresent, downloadFinished, expiresAt, server, cachedAt, alternativeHashes, tags, airlocked);
+            return new GetUsenetListResponseDataInner(id.Value!.Value!, createdAt, updatedAt, authId, name, hash, downloadState, downloadSpeed, originalUrl, eta, progress, size, downloadId, files, active, cached, downloadPresent, downloadFinished, expiresAt, server, cachedAt, alternativeHashes, tags, airlocked);
         }
 
         /// <summary>
@@ -703,9 +687,6 @@ namespace TorBox.Sdk.Model
         /// <param name="jsonSerializerOptions"></param>
         public void WriteProperties(Utf8JsonWriter writer, GetUsenetListResponseDataInner getUsenetListResponseDataInner, JsonSerializerOptions jsonSerializerOptions)
         {
-            if (getUsenetListResponseDataInner.IdOption.IsSet && getUsenetListResponseDataInner.Id == null)
-                throw new JsonException("Cannot write null property GetUsenetListResponseDataInner.Id to non-nullable JSON property 'id'.");
-
             if (getUsenetListResponseDataInner.CreatedAtOption.IsSet && getUsenetListResponseDataInner.CreatedAt == null)
                 throw new JsonException("Cannot write null property GetUsenetListResponseDataInner.CreatedAt to non-nullable JSON property 'created_at'.");
 
@@ -726,9 +707,6 @@ namespace TorBox.Sdk.Model
 
             if (getUsenetListResponseDataInner.DownloadSpeedOption.IsSet && getUsenetListResponseDataInner.DownloadSpeed == null)
                 throw new JsonException("Cannot write null property GetUsenetListResponseDataInner.DownloadSpeed to non-nullable JSON property 'download_speed'.");
-
-            if (getUsenetListResponseDataInner.OriginalUrlOption.IsSet && getUsenetListResponseDataInner.OriginalUrl == null)
-                throw new JsonException("Cannot write null property GetUsenetListResponseDataInner.OriginalUrl to non-nullable JSON property 'original_url'.");
 
             if (getUsenetListResponseDataInner.EtaOption.IsSet && getUsenetListResponseDataInner.Eta == null)
                 throw new JsonException("Cannot write null property GetUsenetListResponseDataInner.Eta to non-nullable JSON property 'eta'.");
@@ -757,15 +735,6 @@ namespace TorBox.Sdk.Model
             if (getUsenetListResponseDataInner.DownloadFinishedOption.IsSet && getUsenetListResponseDataInner.DownloadFinished == null)
                 throw new JsonException("Cannot write null property GetUsenetListResponseDataInner.DownloadFinished to non-nullable JSON property 'download_finished'.");
 
-            if (getUsenetListResponseDataInner.ExpiresAtOption.IsSet && getUsenetListResponseDataInner.ExpiresAt == null)
-                throw new JsonException("Cannot write null property GetUsenetListResponseDataInner.ExpiresAt to non-nullable JSON property 'expires_at'.");
-
-            if (getUsenetListResponseDataInner.ServerOption.IsSet && getUsenetListResponseDataInner.Server == null)
-                throw new JsonException("Cannot write null property GetUsenetListResponseDataInner.Server to non-nullable JSON property 'server'.");
-
-            if (getUsenetListResponseDataInner.CachedAtOption.IsSet && getUsenetListResponseDataInner.CachedAt == null)
-                throw new JsonException("Cannot write null property GetUsenetListResponseDataInner.CachedAt to non-nullable JSON property 'cached_at'.");
-
             if (getUsenetListResponseDataInner.AlternativeHashesOption.IsSet && getUsenetListResponseDataInner.AlternativeHashes == null)
                 throw new JsonException("Cannot write null property GetUsenetListResponseDataInner.AlternativeHashes to non-nullable JSON property 'alternative_hashes'.");
 
@@ -775,8 +744,7 @@ namespace TorBox.Sdk.Model
             if (getUsenetListResponseDataInner.AirlockedOption.IsSet && getUsenetListResponseDataInner.Airlocked == null)
                 throw new JsonException("Cannot write null property GetUsenetListResponseDataInner.Airlocked to non-nullable JSON property 'airlocked'.");
 
-            if (getUsenetListResponseDataInner.IdOption.IsSet)
-                writer.WriteNumber("id", getUsenetListResponseDataInner.IdOption.Value!.Value);
+            writer.WriteNumber("id", getUsenetListResponseDataInner.Id);
 
             if (getUsenetListResponseDataInner.CreatedAtOption.IsSet)
                 writer.WriteString("created_at", getUsenetListResponseDataInner.CreatedAt);
@@ -800,7 +768,10 @@ namespace TorBox.Sdk.Model
                 writer.WriteNumber("download_speed", getUsenetListResponseDataInner.DownloadSpeedOption.Value!.Value);
 
             if (getUsenetListResponseDataInner.OriginalUrlOption.IsSet)
-                writer.WriteString("original_url", getUsenetListResponseDataInner.OriginalUrl);
+                if (getUsenetListResponseDataInner.OriginalUrlOption.Value != null)
+                    writer.WriteString("original_url", getUsenetListResponseDataInner.OriginalUrl);
+                else
+                    writer.WriteNull("original_url");
 
             if (getUsenetListResponseDataInner.EtaOption.IsSet)
                 writer.WriteNumber("eta", getUsenetListResponseDataInner.EtaOption.Value!.Value);
@@ -832,13 +803,22 @@ namespace TorBox.Sdk.Model
                 writer.WriteBoolean("download_finished", getUsenetListResponseDataInner.DownloadFinishedOption.Value!.Value);
 
             if (getUsenetListResponseDataInner.ExpiresAtOption.IsSet)
-                writer.WriteString("expires_at", getUsenetListResponseDataInner.ExpiresAt);
+                if (getUsenetListResponseDataInner.ExpiresAtOption.Value != null)
+                    writer.WriteString("expires_at", getUsenetListResponseDataInner.ExpiresAt);
+                else
+                    writer.WriteNull("expires_at");
 
             if (getUsenetListResponseDataInner.ServerOption.IsSet)
-                writer.WriteNumber("server", getUsenetListResponseDataInner.ServerOption.Value!.Value);
+                if (getUsenetListResponseDataInner.ServerOption.Value != null)
+                    writer.WriteNumber("server", getUsenetListResponseDataInner.ServerOption.Value!.Value);
+                else
+                    writer.WriteNull("server");
 
             if (getUsenetListResponseDataInner.CachedAtOption.IsSet)
-                writer.WriteString("cached_at", getUsenetListResponseDataInner.CachedAt);
+                if (getUsenetListResponseDataInner.CachedAtOption.Value != null)
+                    writer.WriteString("cached_at", getUsenetListResponseDataInner.CachedAt);
+                else
+                    writer.WriteNull("cached_at");
 
             if (getUsenetListResponseDataInner.AlternativeHashesOption.IsSet)
             {

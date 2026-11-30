@@ -328,7 +328,7 @@ namespace TorBox.Sdk.Model
                             id = new Option<long?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (long?)null : utf8JsonReader.GetInt64());
                             break;
                         case "md5":
-                            md5 = new Option<string?>(utf8JsonReader.GetString()!);
+                            md5 = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "hash":
                             hash = new Option<string?>(utf8JsonReader.GetString()!);
@@ -358,7 +358,7 @@ namespace TorBox.Sdk.Model
                             absolutePath = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
                         case "opensubtitles_hash":
-                            opensubtitlesHash = new Option<string?>(utf8JsonReader.GetString()!);
+                            opensubtitlesHash = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         default:
                             break;
@@ -368,9 +368,6 @@ namespace TorBox.Sdk.Model
 
             if (id.IsSet && id.Value == null)
                 throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInnerFilesInner: id.");
-
-            if (md5.IsSet && md5.Value == null)
-                throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInnerFilesInner: md5.");
 
             if (hash.IsSet && hash.Value == null)
                 throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInnerFilesInner: hash.");
@@ -398,9 +395,6 @@ namespace TorBox.Sdk.Model
 
             if (absolutePath.IsSet && absolutePath.Value == null)
                 throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInnerFilesInner: absolute_path.");
-
-            if (opensubtitlesHash.IsSet && opensubtitlesHash.Value == null)
-                throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInnerFilesInner: opensubtitles_hash.");
 
             return new GetTorrentListResponseDataInnerFilesInner(id, md5, hash, name, size, zipped, s3Path, infected, mimetype, shortName, absolutePath, opensubtitlesHash);
         }
@@ -430,9 +424,6 @@ namespace TorBox.Sdk.Model
             if (getTorrentListResponseDataInnerFilesInner.IdOption.IsSet && getTorrentListResponseDataInnerFilesInner.Id == null)
                 throw new JsonException("Cannot write null property GetTorrentListResponseDataInnerFilesInner.Id to non-nullable JSON property 'id'.");
 
-            if (getTorrentListResponseDataInnerFilesInner.Md5Option.IsSet && getTorrentListResponseDataInnerFilesInner.Md5 == null)
-                throw new JsonException("Cannot write null property GetTorrentListResponseDataInnerFilesInner.Md5 to non-nullable JSON property 'md5'.");
-
             if (getTorrentListResponseDataInnerFilesInner.HashOption.IsSet && getTorrentListResponseDataInnerFilesInner.Hash == null)
                 throw new JsonException("Cannot write null property GetTorrentListResponseDataInnerFilesInner.Hash to non-nullable JSON property 'hash'.");
 
@@ -460,14 +451,14 @@ namespace TorBox.Sdk.Model
             if (getTorrentListResponseDataInnerFilesInner.AbsolutePathOption.IsSet && getTorrentListResponseDataInnerFilesInner.AbsolutePath == null)
                 throw new JsonException("Cannot write null property GetTorrentListResponseDataInnerFilesInner.AbsolutePath to non-nullable JSON property 'absolute_path'.");
 
-            if (getTorrentListResponseDataInnerFilesInner.OpensubtitlesHashOption.IsSet && getTorrentListResponseDataInnerFilesInner.OpensubtitlesHash == null)
-                throw new JsonException("Cannot write null property GetTorrentListResponseDataInnerFilesInner.OpensubtitlesHash to non-nullable JSON property 'opensubtitles_hash'.");
-
             if (getTorrentListResponseDataInnerFilesInner.IdOption.IsSet)
                 writer.WriteNumber("id", getTorrentListResponseDataInnerFilesInner.IdOption.Value!.Value);
 
             if (getTorrentListResponseDataInnerFilesInner.Md5Option.IsSet)
-                writer.WriteString("md5", getTorrentListResponseDataInnerFilesInner.Md5);
+                if (getTorrentListResponseDataInnerFilesInner.Md5Option.Value != null)
+                    writer.WriteString("md5", getTorrentListResponseDataInnerFilesInner.Md5);
+                else
+                    writer.WriteNull("md5");
 
             if (getTorrentListResponseDataInnerFilesInner.HashOption.IsSet)
                 writer.WriteString("hash", getTorrentListResponseDataInnerFilesInner.Hash);
@@ -497,7 +488,10 @@ namespace TorBox.Sdk.Model
                 writer.WriteString("absolute_path", getTorrentListResponseDataInnerFilesInner.AbsolutePath);
 
             if (getTorrentListResponseDataInnerFilesInner.OpensubtitlesHashOption.IsSet)
-                writer.WriteString("opensubtitles_hash", getTorrentListResponseDataInnerFilesInner.OpensubtitlesHash);
+                if (getTorrentListResponseDataInnerFilesInner.OpensubtitlesHashOption.Value != null)
+                    writer.WriteString("opensubtitles_hash", getTorrentListResponseDataInnerFilesInner.OpensubtitlesHash);
+                else
+                    writer.WriteNull("opensubtitles_hash");
         }
     }
 }

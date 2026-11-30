@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Id** | **long** |  | [optional] 
+**Id** | **long** |  | 
 **AuthId** | **string** |  | [optional] 
 **Server** | **decimal** |  | [optional] 
 **Hash** | **string** |  | [optional] 

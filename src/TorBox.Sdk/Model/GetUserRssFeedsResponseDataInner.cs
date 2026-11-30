@@ -52,9 +52,9 @@ namespace TorBox.Sdk.Model
         /// <param name="state">state</param>
         /// <param name="torrentSeeding">torrentSeeding</param>
         [JsonConstructor]
-        public GetUserRssFeedsResponseDataInner(Option<long?> id = default, Option<string?> createdAt = default, Option<string?> lastChecked = default, Option<string?> authId = default, Option<string?> name = default, Option<string?> url = default, Option<string?> source = default, Option<string?> sourceName = default, Option<string?> doRegex = default, Option<string?> dontRegex = default, Option<string?> status = default, Option<decimal?> scanInterval = default, Option<decimal?> dontOlderThan = default, Option<string?> statusMessage = default, Option<string?> type = default, Option<string?> state = default, Option<decimal?> torrentSeeding = default)
+        public GetUserRssFeedsResponseDataInner(long id, Option<string?> createdAt = default, Option<string?> lastChecked = default, Option<string?> authId = default, Option<string?> name = default, Option<string?> url = default, Option<string?> source = default, Option<string?> sourceName = default, Option<string?> doRegex = default, Option<string?> dontRegex = default, Option<string?> status = default, Option<decimal?> scanInterval = default, Option<decimal?> dontOlderThan = default, Option<string?> statusMessage = default, Option<string?> type = default, Option<string?> state = default, Option<decimal?> torrentSeeding = default)
         {
-            IdOption = id;
+            Id = id;
             CreatedAtOption = createdAt;
             LastCheckedOption = lastChecked;
             AuthIdOption = authId;
@@ -77,17 +77,10 @@ namespace TorBox.Sdk.Model
         partial void OnCreated();
 
         /// <summary>
-        /// Used to track the state of Id
-        /// </summary>
-        [JsonIgnore]
-        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<long?> IdOption { get; private set; }
-
-        /// <summary>
         /// Gets or Sets Id
         /// </summary>
         [JsonPropertyName("id")]
-        public long? Id { get { return this.IdOption.Value; } set { this.IdOption = new(value); } }
+        public long Id { get; set; }
 
         /// <summary>
         /// Used to track the state of CreatedAt
@@ -434,10 +427,10 @@ namespace TorBox.Sdk.Model
                             sourceName = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
                         case "do_regex":
-                            doRegex = new Option<string?>(utf8JsonReader.GetString()!);
+                            doRegex = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "dont_regex":
-                            dontRegex = new Option<string?>(utf8JsonReader.GetString()!);
+                            dontRegex = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "status":
                             status = new Option<string?>(utf8JsonReader.GetString()!);
@@ -449,7 +442,7 @@ namespace TorBox.Sdk.Model
                             dontOlderThan = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
                             break;
                         case "status_message":
-                            statusMessage = new Option<string?>(utf8JsonReader.GetString()!);
+                            statusMessage = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "type":
                             type = new Option<string?>(utf8JsonReader.GetString()!);
@@ -465,6 +458,9 @@ namespace TorBox.Sdk.Model
                     }
                 }
             }
+
+            if (!id.IsSet)
+                throw new JsonException("Property is required for class GetUserRssFeedsResponseDataInner: id.");
 
             if (id.IsSet && id.Value == null)
                 throw new JsonException("Property is not nullable for class GetUserRssFeedsResponseDataInner: id.");
@@ -490,23 +486,11 @@ namespace TorBox.Sdk.Model
             if (sourceName.IsSet && sourceName.Value == null)
                 throw new JsonException("Property is not nullable for class GetUserRssFeedsResponseDataInner: source_name.");
 
-            if (doRegex.IsSet && doRegex.Value == null)
-                throw new JsonException("Property is not nullable for class GetUserRssFeedsResponseDataInner: do_regex.");
-
-            if (dontRegex.IsSet && dontRegex.Value == null)
-                throw new JsonException("Property is not nullable for class GetUserRssFeedsResponseDataInner: dont_regex.");
-
             if (status.IsSet && status.Value == null)
                 throw new JsonException("Property is not nullable for class GetUserRssFeedsResponseDataInner: status.");
 
             if (scanInterval.IsSet && scanInterval.Value == null)
                 throw new JsonException("Property is not nullable for class GetUserRssFeedsResponseDataInner: scan_interval.");
-
-            if (dontOlderThan.IsSet && dontOlderThan.Value == null)
-                throw new JsonException("Property is not nullable for class GetUserRssFeedsResponseDataInner: dont_older_than.");
-
-            if (statusMessage.IsSet && statusMessage.Value == null)
-                throw new JsonException("Property is not nullable for class GetUserRssFeedsResponseDataInner: status_message.");
 
             if (type.IsSet && type.Value == null)
                 throw new JsonException("Property is not nullable for class GetUserRssFeedsResponseDataInner: type.");
@@ -517,7 +501,7 @@ namespace TorBox.Sdk.Model
             if (torrentSeeding.IsSet && torrentSeeding.Value == null)
                 throw new JsonException("Property is not nullable for class GetUserRssFeedsResponseDataInner: torrent_seeding.");
 
-            return new GetUserRssFeedsResponseDataInner(id, createdAt, lastChecked, authId, name, url, source, sourceName, doRegex, dontRegex, status, scanInterval, dontOlderThan, statusMessage, type, state, torrentSeeding);
+            return new GetUserRssFeedsResponseDataInner(id.Value!.Value!, createdAt, lastChecked, authId, name, url, source, sourceName, doRegex, dontRegex, status, scanInterval, dontOlderThan, statusMessage, type, state, torrentSeeding);
         }
 
         /// <summary>
@@ -542,9 +526,6 @@ namespace TorBox.Sdk.Model
         /// <param name="jsonSerializerOptions"></param>
         public void WriteProperties(Utf8JsonWriter writer, GetUserRssFeedsResponseDataInner getUserRssFeedsResponseDataInner, JsonSerializerOptions jsonSerializerOptions)
         {
-            if (getUserRssFeedsResponseDataInner.IdOption.IsSet && getUserRssFeedsResponseDataInner.Id == null)
-                throw new JsonException("Cannot write null property GetUserRssFeedsResponseDataInner.Id to non-nullable JSON property 'id'.");
-
             if (getUserRssFeedsResponseDataInner.CreatedAtOption.IsSet && getUserRssFeedsResponseDataInner.CreatedAt == null)
                 throw new JsonException("Cannot write null property GetUserRssFeedsResponseDataInner.CreatedAt to non-nullable JSON property 'created_at'.");
 
@@ -566,23 +547,11 @@ namespace TorBox.Sdk.Model
             if (getUserRssFeedsResponseDataInner.SourceNameOption.IsSet && getUserRssFeedsResponseDataInner.SourceName == null)
                 throw new JsonException("Cannot write null property GetUserRssFeedsResponseDataInner.SourceName to non-nullable JSON property 'source_name'.");
 
-            if (getUserRssFeedsResponseDataInner.DoRegexOption.IsSet && getUserRssFeedsResponseDataInner.DoRegex == null)
-                throw new JsonException("Cannot write null property GetUserRssFeedsResponseDataInner.DoRegex to non-nullable JSON property 'do_regex'.");
-
-            if (getUserRssFeedsResponseDataInner.DontRegexOption.IsSet && getUserRssFeedsResponseDataInner.DontRegex == null)
-                throw new JsonException("Cannot write null property GetUserRssFeedsResponseDataInner.DontRegex to non-nullable JSON property 'dont_regex'.");
-
             if (getUserRssFeedsResponseDataInner.StatusOption.IsSet && getUserRssFeedsResponseDataInner.Status == null)
                 throw new JsonException("Cannot write null property GetUserRssFeedsResponseDataInner.Status to non-nullable JSON property 'status'.");
 
             if (getUserRssFeedsResponseDataInner.ScanIntervalOption.IsSet && getUserRssFeedsResponseDataInner.ScanInterval == null)
                 throw new JsonException("Cannot write null property GetUserRssFeedsResponseDataInner.ScanInterval to non-nullable JSON property 'scan_interval'.");
-
-            if (getUserRssFeedsResponseDataInner.DontOlderThanOption.IsSet && getUserRssFeedsResponseDataInner.DontOlderThan == null)
-                throw new JsonException("Cannot write null property GetUserRssFeedsResponseDataInner.DontOlderThan to non-nullable JSON property 'dont_older_than'.");
-
-            if (getUserRssFeedsResponseDataInner.StatusMessageOption.IsSet && getUserRssFeedsResponseDataInner.StatusMessage == null)
-                throw new JsonException("Cannot write null property GetUserRssFeedsResponseDataInner.StatusMessage to non-nullable JSON property 'status_message'.");
 
             if (getUserRssFeedsResponseDataInner.TypeOption.IsSet && getUserRssFeedsResponseDataInner.Type == null)
                 throw new JsonException("Cannot write null property GetUserRssFeedsResponseDataInner.Type to non-nullable JSON property 'type'.");
@@ -593,8 +562,7 @@ namespace TorBox.Sdk.Model
             if (getUserRssFeedsResponseDataInner.TorrentSeedingOption.IsSet && getUserRssFeedsResponseDataInner.TorrentSeeding == null)
                 throw new JsonException("Cannot write null property GetUserRssFeedsResponseDataInner.TorrentSeeding to non-nullable JSON property 'torrent_seeding'.");
 
-            if (getUserRssFeedsResponseDataInner.IdOption.IsSet)
-                writer.WriteNumber("id", getUserRssFeedsResponseDataInner.IdOption.Value!.Value);
+            writer.WriteNumber("id", getUserRssFeedsResponseDataInner.Id);
 
             if (getUserRssFeedsResponseDataInner.CreatedAtOption.IsSet)
                 writer.WriteString("created_at", getUserRssFeedsResponseDataInner.CreatedAt);
@@ -618,10 +586,16 @@ namespace TorBox.Sdk.Model
                 writer.WriteString("source_name", getUserRssFeedsResponseDataInner.SourceName);
 
             if (getUserRssFeedsResponseDataInner.DoRegexOption.IsSet)
-                writer.WriteString("do_regex", getUserRssFeedsResponseDataInner.DoRegex);
+                if (getUserRssFeedsResponseDataInner.DoRegexOption.Value != null)
+                    writer.WriteString("do_regex", getUserRssFeedsResponseDataInner.DoRegex);
+                else
+                    writer.WriteNull("do_regex");
 
             if (getUserRssFeedsResponseDataInner.DontRegexOption.IsSet)
-                writer.WriteString("dont_regex", getUserRssFeedsResponseDataInner.DontRegex);
+                if (getUserRssFeedsResponseDataInner.DontRegexOption.Value != null)
+                    writer.WriteString("dont_regex", getUserRssFeedsResponseDataInner.DontRegex);
+                else
+                    writer.WriteNull("dont_regex");
 
             if (getUserRssFeedsResponseDataInner.StatusOption.IsSet)
                 writer.WriteString("status", getUserRssFeedsResponseDataInner.Status);
@@ -630,10 +604,16 @@ namespace TorBox.Sdk.Model
                 writer.WriteNumber("scan_interval", getUserRssFeedsResponseDataInner.ScanIntervalOption.Value!.Value);
 
             if (getUserRssFeedsResponseDataInner.DontOlderThanOption.IsSet)
-                writer.WriteNumber("dont_older_than", getUserRssFeedsResponseDataInner.DontOlderThanOption.Value!.Value);
+                if (getUserRssFeedsResponseDataInner.DontOlderThanOption.Value != null)
+                    writer.WriteNumber("dont_older_than", getUserRssFeedsResponseDataInner.DontOlderThanOption.Value!.Value);
+                else
+                    writer.WriteNull("dont_older_than");
 
             if (getUserRssFeedsResponseDataInner.StatusMessageOption.IsSet)
-                writer.WriteString("status_message", getUserRssFeedsResponseDataInner.StatusMessage);
+                if (getUserRssFeedsResponseDataInner.StatusMessageOption.Value != null)
+                    writer.WriteString("status_message", getUserRssFeedsResponseDataInner.StatusMessage);
+                else
+                    writer.WriteNull("status_message");
 
             if (getUserRssFeedsResponseDataInner.TypeOption.IsSet)
                 writer.WriteString("type", getUserRssFeedsResponseDataInner.Type);

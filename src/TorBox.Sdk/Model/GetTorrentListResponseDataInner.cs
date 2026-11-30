@@ -74,9 +74,9 @@ namespace TorBox.Sdk.Model
         /// <param name="tags">tags</param>
         /// <param name="airlocked">airlocked</param>
         [JsonConstructor]
-        public GetTorrentListResponseDataInner(Option<long?> id = default, Option<string?> authId = default, Option<decimal?> server = default, Option<string?> hash = default, Option<string?> name = default, Option<string?> magnet = default, Option<long?> size = default, Option<bool?> active = default, Option<string?> createdAt = default, Option<string?> updatedAt = default, Option<string?> downloadState = default, Option<long?> seeds = default, Option<long?> peers = default, Option<decimal?> ratio = default, Option<decimal?> progress = default, Option<decimal?> downloadSpeed = default, Option<decimal?> uploadSpeed = default, Option<decimal?> eta = default, Option<bool?> torrentFile = default, Option<string?> expiresAt = default, Option<bool?> downloadPresent = default, Option<List<GetTorrentListResponseDataInnerFilesInner>?> files = default, Option<string?> downloadPath = default, Option<decimal?> availability = default, Option<bool?> downloadFinished = default, Option<string?> tracker = default, Option<long?> totalUploaded = default, Option<long?> totalDownloaded = default, Option<bool?> cached = default, Option<string?> owner = default, Option<bool?> seedTorrent = default, Option<bool?> allowZipped = default, Option<bool?> longTermSeeding = default, Option<string?> trackerMessage = default, Option<string?> cachedAt = default, Option<bool?> @private = default, Option<List<string>?> alternativeHashes = default, Option<List<string>?> tags = default, Option<bool?> airlocked = default)
+        public GetTorrentListResponseDataInner(long id, Option<string?> authId = default, Option<decimal?> server = default, Option<string?> hash = default, Option<string?> name = default, Option<string?> magnet = default, Option<long?> size = default, Option<bool?> active = default, Option<string?> createdAt = default, Option<string?> updatedAt = default, Option<string?> downloadState = default, Option<long?> seeds = default, Option<long?> peers = default, Option<decimal?> ratio = default, Option<decimal?> progress = default, Option<decimal?> downloadSpeed = default, Option<decimal?> uploadSpeed = default, Option<decimal?> eta = default, Option<bool?> torrentFile = default, Option<string?> expiresAt = default, Option<bool?> downloadPresent = default, Option<List<GetTorrentListResponseDataInnerFilesInner>?> files = default, Option<string?> downloadPath = default, Option<decimal?> availability = default, Option<bool?> downloadFinished = default, Option<string?> tracker = default, Option<long?> totalUploaded = default, Option<long?> totalDownloaded = default, Option<bool?> cached = default, Option<string?> owner = default, Option<bool?> seedTorrent = default, Option<bool?> allowZipped = default, Option<bool?> longTermSeeding = default, Option<string?> trackerMessage = default, Option<string?> cachedAt = default, Option<bool?> @private = default, Option<List<string>?> alternativeHashes = default, Option<List<string>?> tags = default, Option<bool?> airlocked = default)
         {
-            IdOption = id;
+            Id = id;
             AuthIdOption = authId;
             ServerOption = server;
             HashOption = hash;
@@ -121,17 +121,10 @@ namespace TorBox.Sdk.Model
         partial void OnCreated();
 
         /// <summary>
-        /// Used to track the state of Id
-        /// </summary>
-        [JsonIgnore]
-        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<long?> IdOption { get; private set; }
-
-        /// <summary>
         /// Gets or Sets Id
         /// </summary>
         [JsonPropertyName("id")]
-        public long? Id { get { return this.IdOption.Value; } set { this.IdOption = new(value); } }
+        public long Id { get; set; }
 
         /// <summary>
         /// Used to track the state of AuthId
@@ -799,7 +792,7 @@ namespace TorBox.Sdk.Model
                             name = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
                         case "magnet":
-                            magnet = new Option<string?>(utf8JsonReader.GetString()!);
+                            magnet = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "size":
                             size = new Option<long?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (long?)null : utf8JsonReader.GetInt64());
@@ -841,16 +834,16 @@ namespace TorBox.Sdk.Model
                             torrentFile = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
                         case "expires_at":
-                            expiresAt = new Option<string?>(utf8JsonReader.GetString()!);
+                            expiresAt = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "download_present":
                             downloadPresent = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
                         case "files":
-                            files = new Option<List<GetTorrentListResponseDataInnerFilesInner>?>(JsonSerializer.Deserialize<List<GetTorrentListResponseDataInnerFilesInner>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            files = new Option<List<GetTorrentListResponseDataInnerFilesInner>?>(JsonSerializer.Deserialize<List<GetTorrentListResponseDataInnerFilesInner>>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         case "download_path":
-                            downloadPath = new Option<string?>(utf8JsonReader.GetString()!);
+                            downloadPath = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "availability":
                             availability = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
@@ -859,7 +852,7 @@ namespace TorBox.Sdk.Model
                             downloadFinished = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
                         case "tracker":
-                            tracker = new Option<string?>(utf8JsonReader.GetString()!);
+                            tracker = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "total_uploaded":
                             totalUploaded = new Option<long?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (long?)null : utf8JsonReader.GetInt64());
@@ -883,10 +876,10 @@ namespace TorBox.Sdk.Model
                             longTermSeeding = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
                         case "tracker_message":
-                            trackerMessage = new Option<string?>(utf8JsonReader.GetString()!);
+                            trackerMessage = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "cached_at":
-                            cachedAt = new Option<string?>(utf8JsonReader.GetString()!);
+                            cachedAt = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "private":
                             varPrivate = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
@@ -906,6 +899,9 @@ namespace TorBox.Sdk.Model
                 }
             }
 
+            if (!id.IsSet)
+                throw new JsonException("Property is required for class GetTorrentListResponseDataInner: id.");
+
             if (id.IsSet && id.Value == null)
                 throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: id.");
 
@@ -920,9 +916,6 @@ namespace TorBox.Sdk.Model
 
             if (name.IsSet && name.Value == null)
                 throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: name.");
-
-            if (magnet.IsSet && magnet.Value == null)
-                throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: magnet.");
 
             if (size.IsSet && size.Value == null)
                 throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: size.");
@@ -963,26 +956,14 @@ namespace TorBox.Sdk.Model
             if (torrentFile.IsSet && torrentFile.Value == null)
                 throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: torrent_file.");
 
-            if (expiresAt.IsSet && expiresAt.Value == null)
-                throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: expires_at.");
-
             if (downloadPresent.IsSet && downloadPresent.Value == null)
                 throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: download_present.");
-
-            if (files.IsSet && files.Value == null)
-                throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: files.");
-
-            if (downloadPath.IsSet && downloadPath.Value == null)
-                throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: download_path.");
 
             if (availability.IsSet && availability.Value == null)
                 throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: availability.");
 
             if (downloadFinished.IsSet && downloadFinished.Value == null)
                 throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: download_finished.");
-
-            if (tracker.IsSet && tracker.Value == null)
-                throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: tracker.");
 
             if (totalUploaded.IsSet && totalUploaded.Value == null)
                 throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: total_uploaded.");
@@ -1005,12 +986,6 @@ namespace TorBox.Sdk.Model
             if (longTermSeeding.IsSet && longTermSeeding.Value == null)
                 throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: long_term_seeding.");
 
-            if (trackerMessage.IsSet && trackerMessage.Value == null)
-                throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: tracker_message.");
-
-            if (cachedAt.IsSet && cachedAt.Value == null)
-                throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: cached_at.");
-
             if (varPrivate.IsSet && varPrivate.Value == null)
                 throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: private.");
 
@@ -1023,7 +998,7 @@ namespace TorBox.Sdk.Model
             if (airlocked.IsSet && airlocked.Value == null)
                 throw new JsonException("Property is not nullable for class GetTorrentListResponseDataInner: airlocked.");
 
-            return new GetTorrentListResponseDataInner(id, authId, server, hash, name, magnet, size, active, createdAt, updatedAt, downloadState, seeds, peers, ratio, progress, downloadSpeed, uploadSpeed, eta, torrentFile, expiresAt, downloadPresent, files, downloadPath, availability, downloadFinished, tracker, totalUploaded, totalDownloaded, cached, owner, seedTorrent, allowZipped, longTermSeeding, trackerMessage, cachedAt, varPrivate, alternativeHashes, tags, airlocked);
+            return new GetTorrentListResponseDataInner(id.Value!.Value!, authId, server, hash, name, magnet, size, active, createdAt, updatedAt, downloadState, seeds, peers, ratio, progress, downloadSpeed, uploadSpeed, eta, torrentFile, expiresAt, downloadPresent, files, downloadPath, availability, downloadFinished, tracker, totalUploaded, totalDownloaded, cached, owner, seedTorrent, allowZipped, longTermSeeding, trackerMessage, cachedAt, varPrivate, alternativeHashes, tags, airlocked);
         }
 
         /// <summary>
@@ -1048,9 +1023,6 @@ namespace TorBox.Sdk.Model
         /// <param name="jsonSerializerOptions"></param>
         public void WriteProperties(Utf8JsonWriter writer, GetTorrentListResponseDataInner getTorrentListResponseDataInner, JsonSerializerOptions jsonSerializerOptions)
         {
-            if (getTorrentListResponseDataInner.IdOption.IsSet && getTorrentListResponseDataInner.Id == null)
-                throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.Id to non-nullable JSON property 'id'.");
-
             if (getTorrentListResponseDataInner.AuthIdOption.IsSet && getTorrentListResponseDataInner.AuthId == null)
                 throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.AuthId to non-nullable JSON property 'auth_id'.");
 
@@ -1062,9 +1034,6 @@ namespace TorBox.Sdk.Model
 
             if (getTorrentListResponseDataInner.NameOption.IsSet && getTorrentListResponseDataInner.Name == null)
                 throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.Name to non-nullable JSON property 'name'.");
-
-            if (getTorrentListResponseDataInner.MagnetOption.IsSet && getTorrentListResponseDataInner.Magnet == null)
-                throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.Magnet to non-nullable JSON property 'magnet'.");
 
             if (getTorrentListResponseDataInner.SizeOption.IsSet && getTorrentListResponseDataInner.Size == null)
                 throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.Size to non-nullable JSON property 'size'.");
@@ -1105,26 +1074,14 @@ namespace TorBox.Sdk.Model
             if (getTorrentListResponseDataInner.TorrentFileOption.IsSet && getTorrentListResponseDataInner.TorrentFile == null)
                 throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.TorrentFile to non-nullable JSON property 'torrent_file'.");
 
-            if (getTorrentListResponseDataInner.ExpiresAtOption.IsSet && getTorrentListResponseDataInner.ExpiresAt == null)
-                throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.ExpiresAt to non-nullable JSON property 'expires_at'.");
-
             if (getTorrentListResponseDataInner.DownloadPresentOption.IsSet && getTorrentListResponseDataInner.DownloadPresent == null)
                 throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.DownloadPresent to non-nullable JSON property 'download_present'.");
-
-            if (getTorrentListResponseDataInner.FilesOption.IsSet && getTorrentListResponseDataInner.Files == null)
-                throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.Files to non-nullable JSON property 'files'.");
-
-            if (getTorrentListResponseDataInner.DownloadPathOption.IsSet && getTorrentListResponseDataInner.DownloadPath == null)
-                throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.DownloadPath to non-nullable JSON property 'download_path'.");
 
             if (getTorrentListResponseDataInner.AvailabilityOption.IsSet && getTorrentListResponseDataInner.Availability == null)
                 throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.Availability to non-nullable JSON property 'availability'.");
 
             if (getTorrentListResponseDataInner.DownloadFinishedOption.IsSet && getTorrentListResponseDataInner.DownloadFinished == null)
                 throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.DownloadFinished to non-nullable JSON property 'download_finished'.");
-
-            if (getTorrentListResponseDataInner.TrackerOption.IsSet && getTorrentListResponseDataInner.Tracker == null)
-                throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.Tracker to non-nullable JSON property 'tracker'.");
 
             if (getTorrentListResponseDataInner.TotalUploadedOption.IsSet && getTorrentListResponseDataInner.TotalUploaded == null)
                 throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.TotalUploaded to non-nullable JSON property 'total_uploaded'.");
@@ -1147,12 +1104,6 @@ namespace TorBox.Sdk.Model
             if (getTorrentListResponseDataInner.LongTermSeedingOption.IsSet && getTorrentListResponseDataInner.LongTermSeeding == null)
                 throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.LongTermSeeding to non-nullable JSON property 'long_term_seeding'.");
 
-            if (getTorrentListResponseDataInner.TrackerMessageOption.IsSet && getTorrentListResponseDataInner.TrackerMessage == null)
-                throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.TrackerMessage to non-nullable JSON property 'tracker_message'.");
-
-            if (getTorrentListResponseDataInner.CachedAtOption.IsSet && getTorrentListResponseDataInner.CachedAt == null)
-                throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.CachedAt to non-nullable JSON property 'cached_at'.");
-
             if (getTorrentListResponseDataInner.PrivateOption.IsSet && getTorrentListResponseDataInner.Private == null)
                 throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.Private to non-nullable JSON property 'private'.");
 
@@ -1165,8 +1116,7 @@ namespace TorBox.Sdk.Model
             if (getTorrentListResponseDataInner.AirlockedOption.IsSet && getTorrentListResponseDataInner.Airlocked == null)
                 throw new JsonException("Cannot write null property GetTorrentListResponseDataInner.Airlocked to non-nullable JSON property 'airlocked'.");
 
-            if (getTorrentListResponseDataInner.IdOption.IsSet)
-                writer.WriteNumber("id", getTorrentListResponseDataInner.IdOption.Value!.Value);
+            writer.WriteNumber("id", getTorrentListResponseDataInner.Id);
 
             if (getTorrentListResponseDataInner.AuthIdOption.IsSet)
                 writer.WriteString("auth_id", getTorrentListResponseDataInner.AuthId);
@@ -1181,7 +1131,10 @@ namespace TorBox.Sdk.Model
                 writer.WriteString("name", getTorrentListResponseDataInner.Name);
 
             if (getTorrentListResponseDataInner.MagnetOption.IsSet)
-                writer.WriteString("magnet", getTorrentListResponseDataInner.Magnet);
+                if (getTorrentListResponseDataInner.MagnetOption.Value != null)
+                    writer.WriteString("magnet", getTorrentListResponseDataInner.Magnet);
+                else
+                    writer.WriteNull("magnet");
 
             if (getTorrentListResponseDataInner.SizeOption.IsSet)
                 writer.WriteNumber("size", getTorrentListResponseDataInner.SizeOption.Value!.Value);
@@ -1223,18 +1176,27 @@ namespace TorBox.Sdk.Model
                 writer.WriteBoolean("torrent_file", getTorrentListResponseDataInner.TorrentFileOption.Value!.Value);
 
             if (getTorrentListResponseDataInner.ExpiresAtOption.IsSet)
-                writer.WriteString("expires_at", getTorrentListResponseDataInner.ExpiresAt);
+                if (getTorrentListResponseDataInner.ExpiresAtOption.Value != null)
+                    writer.WriteString("expires_at", getTorrentListResponseDataInner.ExpiresAt);
+                else
+                    writer.WriteNull("expires_at");
 
             if (getTorrentListResponseDataInner.DownloadPresentOption.IsSet)
                 writer.WriteBoolean("download_present", getTorrentListResponseDataInner.DownloadPresentOption.Value!.Value);
 
             if (getTorrentListResponseDataInner.FilesOption.IsSet)
-            {
-                writer.WritePropertyName("files");
-                JsonSerializer.Serialize(writer, getTorrentListResponseDataInner.Files, jsonSerializerOptions);
-            }
+                if (getTorrentListResponseDataInner.FilesOption.Value != null)
+                {
+                    writer.WritePropertyName("files");
+                    JsonSerializer.Serialize(writer, getTorrentListResponseDataInner.Files, jsonSerializerOptions);
+                }
+                else
+                    writer.WriteNull("files");
             if (getTorrentListResponseDataInner.DownloadPathOption.IsSet)
-                writer.WriteString("download_path", getTorrentListResponseDataInner.DownloadPath);
+                if (getTorrentListResponseDataInner.DownloadPathOption.Value != null)
+                    writer.WriteString("download_path", getTorrentListResponseDataInner.DownloadPath);
+                else
+                    writer.WriteNull("download_path");
 
             if (getTorrentListResponseDataInner.AvailabilityOption.IsSet)
                 writer.WriteNumber("availability", getTorrentListResponseDataInner.AvailabilityOption.Value!.Value);
@@ -1243,7 +1205,10 @@ namespace TorBox.Sdk.Model
                 writer.WriteBoolean("download_finished", getTorrentListResponseDataInner.DownloadFinishedOption.Value!.Value);
 
             if (getTorrentListResponseDataInner.TrackerOption.IsSet)
-                writer.WriteString("tracker", getTorrentListResponseDataInner.Tracker);
+                if (getTorrentListResponseDataInner.TrackerOption.Value != null)
+                    writer.WriteString("tracker", getTorrentListResponseDataInner.Tracker);
+                else
+                    writer.WriteNull("tracker");
 
             if (getTorrentListResponseDataInner.TotalUploadedOption.IsSet)
                 writer.WriteNumber("total_uploaded", getTorrentListResponseDataInner.TotalUploadedOption.Value!.Value);
@@ -1267,10 +1232,16 @@ namespace TorBox.Sdk.Model
                 writer.WriteBoolean("long_term_seeding", getTorrentListResponseDataInner.LongTermSeedingOption.Value!.Value);
 
             if (getTorrentListResponseDataInner.TrackerMessageOption.IsSet)
-                writer.WriteString("tracker_message", getTorrentListResponseDataInner.TrackerMessage);
+                if (getTorrentListResponseDataInner.TrackerMessageOption.Value != null)
+                    writer.WriteString("tracker_message", getTorrentListResponseDataInner.TrackerMessage);
+                else
+                    writer.WriteNull("tracker_message");
 
             if (getTorrentListResponseDataInner.CachedAtOption.IsSet)
-                writer.WriteString("cached_at", getTorrentListResponseDataInner.CachedAt);
+                if (getTorrentListResponseDataInner.CachedAtOption.Value != null)
+                    writer.WriteString("cached_at", getTorrentListResponseDataInner.CachedAt);
+                else
+                    writer.WriteNull("cached_at");
 
             if (getTorrentListResponseDataInner.PrivateOption.IsSet)
                 writer.WriteBoolean("private", getTorrentListResponseDataInner.PrivateOption.Value!.Value);

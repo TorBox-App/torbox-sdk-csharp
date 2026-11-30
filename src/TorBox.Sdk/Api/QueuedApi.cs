@@ -66,7 +66,7 @@ namespace TorBox.Sdk.Api
         /// Get Queued Downloads
         /// </summary>
         /// <remarks>
-        /// ### Overview  Retrieves all of a user&#39;s queued downloads by type. If you want to get all 3 types, \&quot;torrent\&quot;, \&quot;usenet\&quot; and \&quot;webdl\&quot; then you will need to run this request 3 times, each with the different type.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// ### Overview  Retrieves all of a user&#39;s queued downloads by type. If you want to get all 3 types, \&quot;torrent\&quot;, \&quot;usenet\&quot; and \&quot;webdl\&quot; then you will need to run this request 3 times, each with the different type.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of queued downloads. With an &#x60;id&#x60;, it is that one queued download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;: &#x60;torrent_file&#x60; when the download was queued from a link, &#x60;magnet&#x60; when a usenet download was queued from a file, and the overrides when none were given.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">Determines the queued download requested, will return an object rather than list. Optional. (optional)</param>
@@ -82,7 +82,7 @@ namespace TorBox.Sdk.Api
         /// Get Queued Downloads
         /// </summary>
         /// <remarks>
-        /// ### Overview  Retrieves all of a user&#39;s queued downloads by type. If you want to get all 3 types, \&quot;torrent\&quot;, \&quot;usenet\&quot; and \&quot;webdl\&quot; then you will need to run this request 3 times, each with the different type.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// ### Overview  Retrieves all of a user&#39;s queued downloads by type. If you want to get all 3 types, \&quot;torrent\&quot;, \&quot;usenet\&quot; and \&quot;webdl\&quot; then you will need to run this request 3 times, each with the different type.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of queued downloads. With an &#x60;id&#x60;, it is that one queued download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;: &#x60;torrent_file&#x60; when the download was queued from a link, &#x60;magnet&#x60; when a usenet download was queued from a file, and the overrides when none were given.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </remarks>
         /// <param name="id">Determines the queued download requested, will return an object rather than list. Optional. (optional)</param>
         /// <param name="type">The type of the queued download you want to retrieve. Can be \&quot;torrent\&quot;, \&quot;usenet\&quot; or \&quot;webdl\&quot;. Optional. Default is \&quot;torrent\&quot;. (optional, default to &quot;torrent&quot;)</param>
@@ -1047,7 +1047,7 @@ namespace TorBox.Sdk.Api
         partial void OnErrorGetQueuedDownloads(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<long> id, Option<string> type, Option<bool> bypassCache, Option<long> offset, Option<long> limit);
 
         /// <summary>
-        /// Get Queued Downloads ### Overview  Retrieves all of a user&#39;s queued downloads by type. If you want to get all 3 types, \&quot;torrent\&quot;, \&quot;usenet\&quot; and \&quot;webdl\&quot; then you will need to run this request 3 times, each with the different type.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// Get Queued Downloads ### Overview  Retrieves all of a user&#39;s queued downloads by type. If you want to get all 3 types, \&quot;torrent\&quot;, \&quot;usenet\&quot; and \&quot;webdl\&quot; then you will need to run this request 3 times, each with the different type.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of queued downloads. With an &#x60;id&#x60;, it is that one queued download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;: &#x60;torrent_file&#x60; when the download was queued from a link, &#x60;magnet&#x60; when a usenet download was queued from a file, and the overrides when none were given.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </summary>
         /// <param name="id">Determines the queued download requested, will return an object rather than list. Optional. (optional)</param>
         /// <param name="type">The type of the queued download you want to retrieve. Can be \&quot;torrent\&quot;, \&quot;usenet\&quot; or \&quot;webdl\&quot;. Optional. Default is \&quot;torrent\&quot;. (optional, default to &quot;torrent&quot;)</param>
@@ -1069,7 +1069,7 @@ namespace TorBox.Sdk.Api
         }
 
         /// <summary>
-        /// Get Queued Downloads ### Overview  Retrieves all of a user&#39;s queued downloads by type. If you want to get all 3 types, \&quot;torrent\&quot;, \&quot;usenet\&quot; and \&quot;webdl\&quot; then you will need to run this request 3 times, each with the different type.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// Get Queued Downloads ### Overview  Retrieves all of a user&#39;s queued downloads by type. If you want to get all 3 types, \&quot;torrent\&quot;, \&quot;usenet\&quot; and \&quot;webdl\&quot; then you will need to run this request 3 times, each with the different type.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of queued downloads. With an &#x60;id&#x60;, it is that one queued download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;: &#x60;torrent_file&#x60; when the download was queued from a link, &#x60;magnet&#x60; when a usenet download was queued from a file, and the overrides when none were given.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">Determines the queued download requested, will return an object rather than list. Optional. (optional)</param>

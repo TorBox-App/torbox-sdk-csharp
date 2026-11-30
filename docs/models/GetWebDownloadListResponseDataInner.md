@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Id** | **long** |  | [optional] 
+**Id** | **long** |  | 
 **CreatedAt** | **string** |  | [optional] 
 **UpdatedAt** | **string** |  | [optional] 
 **AuthId** | **string** |  | [optional] 
@@ -16,7 +16,7 @@ Name | Type | Description | Notes
 **Eta** | **decimal** |  | [optional] 
 **Progress** | **decimal** |  | [optional] 
 **Size** | **long** |  | [optional] 
-**DownloadId** | **string** |  | [optional] 
+**DownloadId** | **long** |  | [optional] 
 **Files** | [**List&lt;GetTorrentListResponseDataInnerFilesInner&gt;**](GetTorrentListResponseDataInnerFilesInner.md) |  | [optional] 
 **Active** | **bool** |  | [optional] 
 **Cached** | **bool** |  | [optional] 

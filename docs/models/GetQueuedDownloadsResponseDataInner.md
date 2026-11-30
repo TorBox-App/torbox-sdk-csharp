@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Id** | **long** |  | [optional] 
+**Id** | **long** |  | 
 **CreatedAt** | **string** |  | [optional] 
 **Magnet** | **string** |  | [optional] 
 **TorrentFile** | **string** |  | [optional] 

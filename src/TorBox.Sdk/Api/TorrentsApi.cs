@@ -348,34 +348,68 @@ namespace TorBox.Sdk.Api
         /// Get Torrent List
         /// </summary>
         /// <remarks>
-        /// ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of torrents. With an &#x60;id&#x60;, it is that one torrent as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a torrent is returned only when it matches all of them. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching torrents, so a filtered request returns at most &#x60;limit&#x60; torrents.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a torrent needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60;, &#x60;size&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60; and &#x60;ratio&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns torrents with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; and &#x60;ratio&#x60; accept decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A torrent with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">Determines the torrent requested, will return an object rather than list. Optional. (optional)</param>
+        /// <param name="id">Determines the torrent requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
         /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)</param>
-        /// <param name="offset">Determines the offset of items to get from the database. Default is 0. Optional. (optional, default to 0)</param>
+        /// <param name="offset">Determines the offset of items to get from the database. With filters, it skips that many matching torrents. Default is 0. Optional. (optional, default to 0)</param>
         /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000)</param>
         /// <param name="files">Exclude files from response. Optional (optional, default to true)</param>
-        /// <param name="active">Shows only active downloads. Optional (optional)</param>
+        /// <param name="active">Shows only active (true) or only inactive (false) downloads. Optional. (optional)</param>
+        /// <param name="cached">Shows only cached (true) or only uncached (false) torrents. Optional. (optional)</param>
+        /// <param name="airlocked">Shows only airlocked (true) or only not airlocked (false) torrents. Optional. (optional)</param>
+        /// <param name="hasTags">Shows only torrents with at least one tag (true), or with no tags (false). Optional. (optional)</param>
+        /// <param name="tag">Shows only torrents with these tags, ignoring case. Repeat it for several tags. Optional. (optional)</param>
+        /// <param name="tagMatch">How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. (optional, default to any)</param>
+        /// <param name="downloadState">Shows only torrents in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. (optional)</param>
+        /// <param name="progress">Shows only torrents whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. (optional)</param>
+        /// <param name="downloadSpeed">Shows only torrents whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="eta">Shows only torrents whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. (optional)</param>
+        /// <param name="size">Shows only torrents whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="varPrivate">Shows only private (true) or only public (false) torrents. Optional. (optional)</param>
+        /// <param name="seed">Shows only torrents set to keep seeding after they complete (true), or not (false). Optional. (optional)</param>
+        /// <param name="hasMagnet">Shows only torrents added with a magnet link (true), or without one (false). Optional. (optional)</param>
+        /// <param name="seeds">Shows only torrents whose number of seeds passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="peers">Shows only torrents whose number of peers passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="uploadSpeed">Shows only torrents whose upload speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="ratio">Shows only torrents whose ratio passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;ratio&#x3D;gte:1&#x60;. Optional. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetTorrentListApiResponse"/>&gt;</returns>
-        Task<IGetTorrentListApiResponse> GetTorrentListAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetTorrentListApiResponse> GetTorrentListAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, Option<bool> cached = default, Option<bool> airlocked = default, Option<bool> hasTags = default, Option<List<string>> tag = default, Option<string> tagMatch = default, Option<List<string>> downloadState = default, Option<List<string>> progress = default, Option<List<string>> downloadSpeed = default, Option<List<string>> eta = default, Option<List<string>> size = default, Option<bool> varPrivate = default, Option<bool> seed = default, Option<bool> hasMagnet = default, Option<List<string>> seeds = default, Option<List<string>> peers = default, Option<List<string>> uploadSpeed = default, Option<List<string>> ratio = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Torrent List
         /// </summary>
         /// <remarks>
-        /// ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of torrents. With an &#x60;id&#x60;, it is that one torrent as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a torrent is returned only when it matches all of them. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching torrents, so a filtered request returns at most &#x60;limit&#x60; torrents.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a torrent needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60;, &#x60;size&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60; and &#x60;ratio&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns torrents with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; and &#x60;ratio&#x60; accept decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A torrent with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </remarks>
-        /// <param name="id">Determines the torrent requested, will return an object rather than list. Optional. (optional)</param>
+        /// <param name="id">Determines the torrent requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
         /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)</param>
-        /// <param name="offset">Determines the offset of items to get from the database. Default is 0. Optional. (optional, default to 0)</param>
+        /// <param name="offset">Determines the offset of items to get from the database. With filters, it skips that many matching torrents. Default is 0. Optional. (optional, default to 0)</param>
         /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000)</param>
         /// <param name="files">Exclude files from response. Optional (optional, default to true)</param>
-        /// <param name="active">Shows only active downloads. Optional (optional)</param>
+        /// <param name="active">Shows only active (true) or only inactive (false) downloads. Optional. (optional)</param>
+        /// <param name="cached">Shows only cached (true) or only uncached (false) torrents. Optional. (optional)</param>
+        /// <param name="airlocked">Shows only airlocked (true) or only not airlocked (false) torrents. Optional. (optional)</param>
+        /// <param name="hasTags">Shows only torrents with at least one tag (true), or with no tags (false). Optional. (optional)</param>
+        /// <param name="tag">Shows only torrents with these tags, ignoring case. Repeat it for several tags. Optional. (optional)</param>
+        /// <param name="tagMatch">How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. (optional, default to any)</param>
+        /// <param name="downloadState">Shows only torrents in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. (optional)</param>
+        /// <param name="progress">Shows only torrents whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. (optional)</param>
+        /// <param name="downloadSpeed">Shows only torrents whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="eta">Shows only torrents whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. (optional)</param>
+        /// <param name="size">Shows only torrents whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="varPrivate">Shows only private (true) or only public (false) torrents. Optional. (optional)</param>
+        /// <param name="seed">Shows only torrents set to keep seeding after they complete (true), or not (false). Optional. (optional)</param>
+        /// <param name="hasMagnet">Shows only torrents added with a magnet link (true), or without one (false). Optional. (optional)</param>
+        /// <param name="seeds">Shows only torrents whose number of seeds passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="peers">Shows only torrents whose number of peers passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="uploadSpeed">Shows only torrents whose upload speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="ratio">Shows only torrents whose ratio passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;ratio&#x3D;gte:1&#x60;. Optional. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetTorrentListApiResponse"/>?&gt;</returns>
-        Task<IGetTorrentListApiResponse?> GetTorrentListOrDefaultAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetTorrentListApiResponse?> GetTorrentListOrDefaultAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, Option<bool> cached = default, Option<bool> airlocked = default, Option<bool> hasTags = default, Option<List<string>> tag = default, Option<string> tagMatch = default, Option<List<string>> downloadState = default, Option<List<string>> progress = default, Option<List<string>> downloadSpeed = default, Option<List<string>> eta = default, Option<List<string>> size = default, Option<bool> varPrivate = default, Option<bool> seed = default, Option<bool> hasMagnet = default, Option<List<string>> seeds = default, Option<List<string>> peers = default, Option<List<string>> uploadSpeed = default, Option<List<string>> ratio = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Magnet To File
@@ -8452,7 +8486,58 @@ namespace TorBox.Sdk.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetTorrentList(ref Option<long> id, ref Option<bool> bypassCache, ref Option<long> offset, ref Option<long> limit, ref Option<bool> files, ref Option<bool> active);
+        partial void FormatGetTorrentList(ref Option<long> id, ref Option<bool> bypassCache, ref Option<long> offset, ref Option<long> limit, ref Option<bool> files, ref Option<bool> active, ref Option<bool> cached, ref Option<bool> airlocked, ref Option<bool> hasTags, Option<List<string>> tag, ref Option<string> tagMatch, Option<List<string>> downloadState, Option<List<string>> progress, Option<List<string>> downloadSpeed, Option<List<string>> eta, Option<List<string>> size, ref Option<bool> varPrivate, ref Option<bool> seed, ref Option<bool> hasMagnet, Option<List<string>> seeds, Option<List<string>> peers, Option<List<string>> uploadSpeed, Option<List<string>> ratio);
+
+        /// <summary>
+        /// Validates the request parameters
+        /// </summary>
+        /// <param name="tag"></param>
+        /// <param name="tagMatch"></param>
+        /// <param name="downloadState"></param>
+        /// <param name="progress"></param>
+        /// <param name="downloadSpeed"></param>
+        /// <param name="eta"></param>
+        /// <param name="size"></param>
+        /// <param name="seeds"></param>
+        /// <param name="peers"></param>
+        /// <param name="uploadSpeed"></param>
+        /// <param name="ratio"></param>
+        /// <returns></returns>
+        private void ValidateGetTorrentList(Option<List<string>> tag, Option<string> tagMatch, Option<List<string>> downloadState, Option<List<string>> progress, Option<List<string>> downloadSpeed, Option<List<string>> eta, Option<List<string>> size, Option<List<string>> seeds, Option<List<string>> peers, Option<List<string>> uploadSpeed, Option<List<string>> ratio)
+        {
+            if (tag.IsSet && tag.Value == null)
+                throw new ArgumentNullException(nameof(tag));
+
+            if (tagMatch.IsSet && tagMatch.Value == null)
+                throw new ArgumentNullException(nameof(tagMatch));
+
+            if (downloadState.IsSet && downloadState.Value == null)
+                throw new ArgumentNullException(nameof(downloadState));
+
+            if (progress.IsSet && progress.Value == null)
+                throw new ArgumentNullException(nameof(progress));
+
+            if (downloadSpeed.IsSet && downloadSpeed.Value == null)
+                throw new ArgumentNullException(nameof(downloadSpeed));
+
+            if (eta.IsSet && eta.Value == null)
+                throw new ArgumentNullException(nameof(eta));
+
+            if (size.IsSet && size.Value == null)
+                throw new ArgumentNullException(nameof(size));
+
+            if (seeds.IsSet && seeds.Value == null)
+                throw new ArgumentNullException(nameof(seeds));
+
+            if (peers.IsSet && peers.Value == null)
+                throw new ArgumentNullException(nameof(peers));
+
+            if (uploadSpeed.IsSet && uploadSpeed.Value == null)
+                throw new ArgumentNullException(nameof(uploadSpeed));
+
+            if (ratio.IsSet && ratio.Value == null)
+                throw new ArgumentNullException(nameof(ratio));
+        }
 
         /// <summary>
         /// Processes the server response
@@ -8464,10 +8549,27 @@ namespace TorBox.Sdk.Api
         /// <param name="limit"></param>
         /// <param name="files"></param>
         /// <param name="active"></param>
-        private void AfterGetTorrentListDefaultImplementation(IGetTorrentListApiResponse apiResponseLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active)
+        /// <param name="cached"></param>
+        /// <param name="airlocked"></param>
+        /// <param name="hasTags"></param>
+        /// <param name="tag"></param>
+        /// <param name="tagMatch"></param>
+        /// <param name="downloadState"></param>
+        /// <param name="progress"></param>
+        /// <param name="downloadSpeed"></param>
+        /// <param name="eta"></param>
+        /// <param name="size"></param>
+        /// <param name="varPrivate"></param>
+        /// <param name="seed"></param>
+        /// <param name="hasMagnet"></param>
+        /// <param name="seeds"></param>
+        /// <param name="peers"></param>
+        /// <param name="uploadSpeed"></param>
+        /// <param name="ratio"></param>
+        private void AfterGetTorrentListDefaultImplementation(IGetTorrentListApiResponse apiResponseLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active, Option<bool> cached, Option<bool> airlocked, Option<bool> hasTags, Option<List<string>> tag, Option<string> tagMatch, Option<List<string>> downloadState, Option<List<string>> progress, Option<List<string>> downloadSpeed, Option<List<string>> eta, Option<List<string>> size, Option<bool> varPrivate, Option<bool> seed, Option<bool> hasMagnet, Option<List<string>> seeds, Option<List<string>> peers, Option<List<string>> uploadSpeed, Option<List<string>> ratio)
         {
             bool suppressDefaultLog = false;
-            AfterGetTorrentList(ref suppressDefaultLog, apiResponseLocalVar, id, bypassCache, offset, limit, files, active);
+            AfterGetTorrentList(ref suppressDefaultLog, apiResponseLocalVar, id, bypassCache, offset, limit, files, active, cached, airlocked, hasTags, tag, tagMatch, downloadState, progress, downloadSpeed, eta, size, varPrivate, seed, hasMagnet, seeds, peers, uploadSpeed, ratio);
             if (!suppressDefaultLog)
                 Logger.LogInformation(RestLogEvents.ApiRequestCompleted, "{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -8483,7 +8585,24 @@ namespace TorBox.Sdk.Api
         /// <param name="limit"></param>
         /// <param name="files"></param>
         /// <param name="active"></param>
-        partial void AfterGetTorrentList(ref bool suppressDefaultLog, IGetTorrentListApiResponse apiResponseLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active);
+        /// <param name="cached"></param>
+        /// <param name="airlocked"></param>
+        /// <param name="hasTags"></param>
+        /// <param name="tag"></param>
+        /// <param name="tagMatch"></param>
+        /// <param name="downloadState"></param>
+        /// <param name="progress"></param>
+        /// <param name="downloadSpeed"></param>
+        /// <param name="eta"></param>
+        /// <param name="size"></param>
+        /// <param name="varPrivate"></param>
+        /// <param name="seed"></param>
+        /// <param name="hasMagnet"></param>
+        /// <param name="seeds"></param>
+        /// <param name="peers"></param>
+        /// <param name="uploadSpeed"></param>
+        /// <param name="ratio"></param>
+        partial void AfterGetTorrentList(ref bool suppressDefaultLog, IGetTorrentListApiResponse apiResponseLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active, Option<bool> cached, Option<bool> airlocked, Option<bool> hasTags, Option<List<string>> tag, Option<string> tagMatch, Option<List<string>> downloadState, Option<List<string>> progress, Option<List<string>> downloadSpeed, Option<List<string>> eta, Option<List<string>> size, Option<bool> varPrivate, Option<bool> seed, Option<bool> hasMagnet, Option<List<string>> seeds, Option<List<string>> peers, Option<List<string>> uploadSpeed, Option<List<string>> ratio);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -8497,10 +8616,27 @@ namespace TorBox.Sdk.Api
         /// <param name="limit"></param>
         /// <param name="files"></param>
         /// <param name="active"></param>
-        private void OnErrorGetTorrentListDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active)
+        /// <param name="cached"></param>
+        /// <param name="airlocked"></param>
+        /// <param name="hasTags"></param>
+        /// <param name="tag"></param>
+        /// <param name="tagMatch"></param>
+        /// <param name="downloadState"></param>
+        /// <param name="progress"></param>
+        /// <param name="downloadSpeed"></param>
+        /// <param name="eta"></param>
+        /// <param name="size"></param>
+        /// <param name="varPrivate"></param>
+        /// <param name="seed"></param>
+        /// <param name="hasMagnet"></param>
+        /// <param name="seeds"></param>
+        /// <param name="peers"></param>
+        /// <param name="uploadSpeed"></param>
+        /// <param name="ratio"></param>
+        private void OnErrorGetTorrentListDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active, Option<bool> cached, Option<bool> airlocked, Option<bool> hasTags, Option<List<string>> tag, Option<string> tagMatch, Option<List<string>> downloadState, Option<List<string>> progress, Option<List<string>> downloadSpeed, Option<List<string>> eta, Option<List<string>> size, Option<bool> varPrivate, Option<bool> seed, Option<bool> hasMagnet, Option<List<string>> seeds, Option<List<string>> peers, Option<List<string>> uploadSpeed, Option<List<string>> ratio)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetTorrentList(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, id, bypassCache, offset, limit, files, active);
+            OnErrorGetTorrentList(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, id, bypassCache, offset, limit, files, active, cached, airlocked, hasTags, tag, tagMatch, downloadState, progress, downloadSpeed, eta, size, varPrivate, seed, hasMagnet, seeds, peers, uploadSpeed, ratio);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(RestLogEvents.ApiRequestFailed, exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -8518,24 +8654,58 @@ namespace TorBox.Sdk.Api
         /// <param name="limit"></param>
         /// <param name="files"></param>
         /// <param name="active"></param>
-        partial void OnErrorGetTorrentList(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active);
+        /// <param name="cached"></param>
+        /// <param name="airlocked"></param>
+        /// <param name="hasTags"></param>
+        /// <param name="tag"></param>
+        /// <param name="tagMatch"></param>
+        /// <param name="downloadState"></param>
+        /// <param name="progress"></param>
+        /// <param name="downloadSpeed"></param>
+        /// <param name="eta"></param>
+        /// <param name="size"></param>
+        /// <param name="varPrivate"></param>
+        /// <param name="seed"></param>
+        /// <param name="hasMagnet"></param>
+        /// <param name="seeds"></param>
+        /// <param name="peers"></param>
+        /// <param name="uploadSpeed"></param>
+        /// <param name="ratio"></param>
+        partial void OnErrorGetTorrentList(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active, Option<bool> cached, Option<bool> airlocked, Option<bool> hasTags, Option<List<string>> tag, Option<string> tagMatch, Option<List<string>> downloadState, Option<List<string>> progress, Option<List<string>> downloadSpeed, Option<List<string>> eta, Option<List<string>> size, Option<bool> varPrivate, Option<bool> seed, Option<bool> hasMagnet, Option<List<string>> seeds, Option<List<string>> peers, Option<List<string>> uploadSpeed, Option<List<string>> ratio);
 
         /// <summary>
-        /// Get Torrent List ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// Get Torrent List ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of torrents. With an &#x60;id&#x60;, it is that one torrent as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a torrent is returned only when it matches all of them. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching torrents, so a filtered request returns at most &#x60;limit&#x60; torrents.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a torrent needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60;, &#x60;size&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60; and &#x60;ratio&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns torrents with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; and &#x60;ratio&#x60; accept decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A torrent with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </summary>
-        /// <param name="id">Determines the torrent requested, will return an object rather than list. Optional. (optional)</param>
+        /// <param name="id">Determines the torrent requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
         /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)</param>
-        /// <param name="offset">Determines the offset of items to get from the database. Default is 0. Optional. (optional, default to 0)</param>
+        /// <param name="offset">Determines the offset of items to get from the database. With filters, it skips that many matching torrents. Default is 0. Optional. (optional, default to 0)</param>
         /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000)</param>
         /// <param name="files">Exclude files from response. Optional (optional, default to true)</param>
-        /// <param name="active">Shows only active downloads. Optional (optional)</param>
+        /// <param name="active">Shows only active (true) or only inactive (false) downloads. Optional. (optional)</param>
+        /// <param name="cached">Shows only cached (true) or only uncached (false) torrents. Optional. (optional)</param>
+        /// <param name="airlocked">Shows only airlocked (true) or only not airlocked (false) torrents. Optional. (optional)</param>
+        /// <param name="hasTags">Shows only torrents with at least one tag (true), or with no tags (false). Optional. (optional)</param>
+        /// <param name="tag">Shows only torrents with these tags, ignoring case. Repeat it for several tags. Optional. (optional)</param>
+        /// <param name="tagMatch">How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. (optional, default to any)</param>
+        /// <param name="downloadState">Shows only torrents in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. (optional)</param>
+        /// <param name="progress">Shows only torrents whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. (optional)</param>
+        /// <param name="downloadSpeed">Shows only torrents whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="eta">Shows only torrents whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. (optional)</param>
+        /// <param name="size">Shows only torrents whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="varPrivate">Shows only private (true) or only public (false) torrents. Optional. (optional)</param>
+        /// <param name="seed">Shows only torrents set to keep seeding after they complete (true), or not (false). Optional. (optional)</param>
+        /// <param name="hasMagnet">Shows only torrents added with a magnet link (true), or without one (false). Optional. (optional)</param>
+        /// <param name="seeds">Shows only torrents whose number of seeds passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="peers">Shows only torrents whose number of peers passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="uploadSpeed">Shows only torrents whose upload speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="ratio">Shows only torrents whose ratio passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;ratio&#x3D;gte:1&#x60;. Optional. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetTorrentListApiResponse"/>&gt;</returns>
-        public async Task<IGetTorrentListApiResponse?> GetTorrentListOrDefaultAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetTorrentListApiResponse?> GetTorrentListOrDefaultAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, Option<bool> cached = default, Option<bool> airlocked = default, Option<bool> hasTags = default, Option<List<string>> tag = default, Option<string> tagMatch = default, Option<List<string>> downloadState = default, Option<List<string>> progress = default, Option<List<string>> downloadSpeed = default, Option<List<string>> eta = default, Option<List<string>> size = default, Option<bool> varPrivate = default, Option<bool> seed = default, Option<bool> hasMagnet = default, Option<List<string>> seeds = default, Option<List<string>> peers = default, Option<List<string>> uploadSpeed = default, Option<List<string>> ratio = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetTorrentListAsync(id, bypassCache, offset, limit, files, active, cancellationToken).ConfigureAwait(false);
+                return await GetTorrentListAsync(id, bypassCache, offset, limit, files, active, cached, airlocked, hasTags, tag, tagMatch, downloadState, progress, downloadSpeed, eta, size, varPrivate, seed, hasMagnet, seeds, peers, uploadSpeed, ratio, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -8544,24 +8714,43 @@ namespace TorBox.Sdk.Api
         }
 
         /// <summary>
-        /// Get Torrent List ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// Get Torrent List ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of torrents. With an &#x60;id&#x60;, it is that one torrent as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a torrent is returned only when it matches all of them. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching torrents, so a filtered request returns at most &#x60;limit&#x60; torrents.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a torrent needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60;, &#x60;size&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60; and &#x60;ratio&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns torrents with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; and &#x60;ratio&#x60; accept decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A torrent with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">Determines the torrent requested, will return an object rather than list. Optional. (optional)</param>
+        /// <param name="id">Determines the torrent requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
         /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)</param>
-        /// <param name="offset">Determines the offset of items to get from the database. Default is 0. Optional. (optional, default to 0)</param>
+        /// <param name="offset">Determines the offset of items to get from the database. With filters, it skips that many matching torrents. Default is 0. Optional. (optional, default to 0)</param>
         /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000)</param>
         /// <param name="files">Exclude files from response. Optional (optional, default to true)</param>
-        /// <param name="active">Shows only active downloads. Optional (optional)</param>
+        /// <param name="active">Shows only active (true) or only inactive (false) downloads. Optional. (optional)</param>
+        /// <param name="cached">Shows only cached (true) or only uncached (false) torrents. Optional. (optional)</param>
+        /// <param name="airlocked">Shows only airlocked (true) or only not airlocked (false) torrents. Optional. (optional)</param>
+        /// <param name="hasTags">Shows only torrents with at least one tag (true), or with no tags (false). Optional. (optional)</param>
+        /// <param name="tag">Shows only torrents with these tags, ignoring case. Repeat it for several tags. Optional. (optional)</param>
+        /// <param name="tagMatch">How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. (optional, default to any)</param>
+        /// <param name="downloadState">Shows only torrents in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. (optional)</param>
+        /// <param name="progress">Shows only torrents whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. (optional)</param>
+        /// <param name="downloadSpeed">Shows only torrents whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="eta">Shows only torrents whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. (optional)</param>
+        /// <param name="size">Shows only torrents whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="varPrivate">Shows only private (true) or only public (false) torrents. Optional. (optional)</param>
+        /// <param name="seed">Shows only torrents set to keep seeding after they complete (true), or not (false). Optional. (optional)</param>
+        /// <param name="hasMagnet">Shows only torrents added with a magnet link (true), or without one (false). Optional. (optional)</param>
+        /// <param name="seeds">Shows only torrents whose number of seeds passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="peers">Shows only torrents whose number of peers passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="uploadSpeed">Shows only torrents whose upload speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="ratio">Shows only torrents whose ratio passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;ratio&#x3D;gte:1&#x60;. Optional. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetTorrentListApiResponse"/>&gt;</returns>
-        public async Task<IGetTorrentListApiResponse> GetTorrentListAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetTorrentListApiResponse> GetTorrentListAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, Option<bool> cached = default, Option<bool> airlocked = default, Option<bool> hasTags = default, Option<List<string>> tag = default, Option<string> tagMatch = default, Option<List<string>> downloadState = default, Option<List<string>> progress = default, Option<List<string>> downloadSpeed = default, Option<List<string>> eta = default, Option<List<string>> size = default, Option<bool> varPrivate = default, Option<bool> seed = default, Option<bool> hasMagnet = default, Option<List<string>> seeds = default, Option<List<string>> peers = default, Option<List<string>> uploadSpeed = default, Option<List<string>> ratio = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatGetTorrentList(ref id, ref bypassCache, ref offset, ref limit, ref files, ref active);
+                ValidateGetTorrentList(tag, tagMatch, downloadState, progress, downloadSpeed, eta, size, seeds, peers, uploadSpeed, ratio);
+
+                FormatGetTorrentList(ref id, ref bypassCache, ref offset, ref limit, ref files, ref active, ref cached, ref airlocked, ref hasTags, tag, ref tagMatch, downloadState, progress, downloadSpeed, eta, size, ref varPrivate, ref seed, ref hasMagnet, seeds, peers, uploadSpeed, ratio);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -8591,6 +8780,57 @@ namespace TorBox.Sdk.Api
 
                     if (active.IsSet)
                         parseQueryStringLocalVar["active"] = ClientUtils.ParameterToString(active.Value);
+
+                    if (cached.IsSet)
+                        parseQueryStringLocalVar["cached"] = ClientUtils.ParameterToString(cached.Value);
+
+                    if (airlocked.IsSet)
+                        parseQueryStringLocalVar["airlocked"] = ClientUtils.ParameterToString(airlocked.Value);
+
+                    if (hasTags.IsSet)
+                        parseQueryStringLocalVar["has_tags"] = ClientUtils.ParameterToString(hasTags.Value);
+
+                    if (tag.IsSet)
+                        parseQueryStringLocalVar["tag"] = ClientUtils.ParameterToString(tag.Value);
+
+                    if (tagMatch.IsSet)
+                        parseQueryStringLocalVar["tag_match"] = ClientUtils.ParameterToString(tagMatch.Value);
+
+                    if (downloadState.IsSet)
+                        parseQueryStringLocalVar["download_state"] = ClientUtils.ParameterToString(downloadState.Value);
+
+                    if (progress.IsSet)
+                        parseQueryStringLocalVar["progress"] = ClientUtils.ParameterToString(progress.Value);
+
+                    if (downloadSpeed.IsSet)
+                        parseQueryStringLocalVar["download_speed"] = ClientUtils.ParameterToString(downloadSpeed.Value);
+
+                    if (eta.IsSet)
+                        parseQueryStringLocalVar["eta"] = ClientUtils.ParameterToString(eta.Value);
+
+                    if (size.IsSet)
+                        parseQueryStringLocalVar["size"] = ClientUtils.ParameterToString(size.Value);
+
+                    if (varPrivate.IsSet)
+                        parseQueryStringLocalVar["private"] = ClientUtils.ParameterToString(varPrivate.Value);
+
+                    if (seed.IsSet)
+                        parseQueryStringLocalVar["seed"] = ClientUtils.ParameterToString(seed.Value);
+
+                    if (hasMagnet.IsSet)
+                        parseQueryStringLocalVar["has_magnet"] = ClientUtils.ParameterToString(hasMagnet.Value);
+
+                    if (seeds.IsSet)
+                        parseQueryStringLocalVar["seeds"] = ClientUtils.ParameterToString(seeds.Value);
+
+                    if (peers.IsSet)
+                        parseQueryStringLocalVar["peers"] = ClientUtils.ParameterToString(peers.Value);
+
+                    if (uploadSpeed.IsSet)
+                        parseQueryStringLocalVar["upload_speed"] = ClientUtils.ParameterToString(uploadSpeed.Value);
+
+                    if (ratio.IsSet)
+                        parseQueryStringLocalVar["ratio"] = ClientUtils.ParameterToString(ratio.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -8629,7 +8869,7 @@ namespace TorBox.Sdk.Api
                             }
                         }
 
-                        AfterGetTorrentListDefaultImplementation(apiResponseLocalVar, id, bypassCache, offset, limit, files, active);
+                        AfterGetTorrentListDefaultImplementation(apiResponseLocalVar, id, bypassCache, offset, limit, files, active, cached, airlocked, hasTags, tag, tagMatch, downloadState, progress, downloadSpeed, eta, size, varPrivate, seed, hasMagnet, seeds, peers, uploadSpeed, ratio);
 
                         Events.ExecuteOnGetTorrentList(apiResponseLocalVar);
 
@@ -8643,7 +8883,7 @@ namespace TorBox.Sdk.Api
             }
             catch(Exception e)
             {
-                OnErrorGetTorrentListDefaultImplementation(e, "/v1/api/torrents/mylist", uriBuilderLocalVar.Path, id, bypassCache, offset, limit, files, active);
+                OnErrorGetTorrentListDefaultImplementation(e, "/v1/api/torrents/mylist", uriBuilderLocalVar.Path, id, bypassCache, offset, limit, files, active, cached, airlocked, hasTags, tag, tagMatch, downloadState, progress, downloadSpeed, eta, size, varPrivate, seed, hasMagnet, seeds, peers, uploadSpeed, ratio);
                 Events.ExecuteOnErrorGetTorrentList(e);
                 throw;
             }

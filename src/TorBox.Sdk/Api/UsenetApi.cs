@@ -259,34 +259,54 @@ namespace TorBox.Sdk.Api
         /// Get Usenet List
         /// </summary>
         /// <remarks>
-        /// ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of usenet downloads. With an &#x60;id&#x60;, it is that one usenet download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. The by id example shows as &#x60;null&#x60; every field of a usenet download that can be, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example &#x60;?download_state&#x3D;failed&amp;size&#x3D;gt:1073741824&#x60;. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching usenet downloads.  - Without filters, the list may return one more item than &#x60;limit&#x60; (&#x60;limit + 1&#x60;). With a filter set it returns at most &#x60;limit&#x60; usenet downloads.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a usenet download needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it. Common states are &#x60;downloading&#x60;, &#x60;queued&#x60;, &#x60;paused&#x60;, &#x60;fetching&#x60;, &#x60;extracting&#x60;, &#x60;verifying&#x60;, &#x60;repairing&#x60;, &#x60;processing&#x60;, &#x60;completed&#x60;, &#x60;cached&#x60;, &#x60;missing&#x60;, &#x60;expired&#x60;, &#x60;reported missing&#x60;, &#x60;failed&#x60;, &#x60;failed (encrypted)&#x60;, &#x60;failed (uploading)&#x60;, and other &#x60;failed (&lt;reason&gt;)&#x60; states.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60; and &#x60;size&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; accepts decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A usenet download with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - Torrent-only filters (&#x60;private&#x60;, &#x60;seed&#x60;, &#x60;has_magnet&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60;, &#x60;ratio&#x60;) do not apply here and are ignored.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">Determines the usenet download requested, will return an object rather than list. Optional. (optional)</param>
+        /// <param name="id">Determines the usenet download requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
         /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)</param>
-        /// <param name="offset">Determines the offset of items to get from the database. Default is 0. Optional. (optional, default to 0)</param>
-        /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000)</param>
+        /// <param name="offset">Determines the offset of items to get from the database. With filters, it skips that many matching usenet downloads. Default is 0. Optional. (optional, default to 0)</param>
+        /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Without filters, up to one more item may be returned. Optional. (optional, default to 1000)</param>
         /// <param name="files">Exclude files from response. Optional (optional, default to true)</param>
-        /// <param name="active">Shows only active downloads. Optional (optional)</param>
+        /// <param name="active">Shows only active (true) or only inactive (false) downloads. Optional. (optional)</param>
+        /// <param name="cached">Shows only cached (true) or only uncached (false) usenet downloads. Optional. (optional)</param>
+        /// <param name="airlocked">Shows only airlocked (true) or only not airlocked (false) usenet downloads. Optional. (optional)</param>
+        /// <param name="hasTags">Shows only usenet downloads with at least one tag (true), or with no tags (false). Optional. (optional)</param>
+        /// <param name="tag">Shows only usenet downloads with these tags, ignoring case. Repeat it for several tags. Optional. (optional)</param>
+        /// <param name="tagMatch">How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. (optional, default to any)</param>
+        /// <param name="downloadState">Shows only usenet downloads in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. (optional)</param>
+        /// <param name="progress">Shows only usenet downloads whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. (optional)</param>
+        /// <param name="downloadSpeed">Shows only usenet downloads whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="eta">Shows only usenet downloads whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. (optional)</param>
+        /// <param name="size">Shows only usenet downloads whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetUsenetListApiResponse"/>&gt;</returns>
-        Task<IGetUsenetListApiResponse> GetUsenetListAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetUsenetListApiResponse> GetUsenetListAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, Option<bool> cached = default, Option<bool> airlocked = default, Option<bool> hasTags = default, Option<List<string>> tag = default, Option<string> tagMatch = default, Option<List<string>> downloadState = default, Option<List<string>> progress = default, Option<List<string>> downloadSpeed = default, Option<List<string>> eta = default, Option<List<string>> size = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Usenet List
         /// </summary>
         /// <remarks>
-        /// ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of usenet downloads. With an &#x60;id&#x60;, it is that one usenet download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. The by id example shows as &#x60;null&#x60; every field of a usenet download that can be, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example &#x60;?download_state&#x3D;failed&amp;size&#x3D;gt:1073741824&#x60;. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching usenet downloads.  - Without filters, the list may return one more item than &#x60;limit&#x60; (&#x60;limit + 1&#x60;). With a filter set it returns at most &#x60;limit&#x60; usenet downloads.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a usenet download needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it. Common states are &#x60;downloading&#x60;, &#x60;queued&#x60;, &#x60;paused&#x60;, &#x60;fetching&#x60;, &#x60;extracting&#x60;, &#x60;verifying&#x60;, &#x60;repairing&#x60;, &#x60;processing&#x60;, &#x60;completed&#x60;, &#x60;cached&#x60;, &#x60;missing&#x60;, &#x60;expired&#x60;, &#x60;reported missing&#x60;, &#x60;failed&#x60;, &#x60;failed (encrypted)&#x60;, &#x60;failed (uploading)&#x60;, and other &#x60;failed (&lt;reason&gt;)&#x60; states.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60; and &#x60;size&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; accepts decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A usenet download with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - Torrent-only filters (&#x60;private&#x60;, &#x60;seed&#x60;, &#x60;has_magnet&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60;, &#x60;ratio&#x60;) do not apply here and are ignored.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </remarks>
-        /// <param name="id">Determines the usenet download requested, will return an object rather than list. Optional. (optional)</param>
+        /// <param name="id">Determines the usenet download requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
         /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)</param>
-        /// <param name="offset">Determines the offset of items to get from the database. Default is 0. Optional. (optional, default to 0)</param>
-        /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000)</param>
+        /// <param name="offset">Determines the offset of items to get from the database. With filters, it skips that many matching usenet downloads. Default is 0. Optional. (optional, default to 0)</param>
+        /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Without filters, up to one more item may be returned. Optional. (optional, default to 1000)</param>
         /// <param name="files">Exclude files from response. Optional (optional, default to true)</param>
-        /// <param name="active">Shows only active downloads. Optional (optional)</param>
+        /// <param name="active">Shows only active (true) or only inactive (false) downloads. Optional. (optional)</param>
+        /// <param name="cached">Shows only cached (true) or only uncached (false) usenet downloads. Optional. (optional)</param>
+        /// <param name="airlocked">Shows only airlocked (true) or only not airlocked (false) usenet downloads. Optional. (optional)</param>
+        /// <param name="hasTags">Shows only usenet downloads with at least one tag (true), or with no tags (false). Optional. (optional)</param>
+        /// <param name="tag">Shows only usenet downloads with these tags, ignoring case. Repeat it for several tags. Optional. (optional)</param>
+        /// <param name="tagMatch">How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. (optional, default to any)</param>
+        /// <param name="downloadState">Shows only usenet downloads in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. (optional)</param>
+        /// <param name="progress">Shows only usenet downloads whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. (optional)</param>
+        /// <param name="downloadSpeed">Shows only usenet downloads whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="eta">Shows only usenet downloads whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. (optional)</param>
+        /// <param name="size">Shows only usenet downloads whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetUsenetListApiResponse"/>?&gt;</returns>
-        Task<IGetUsenetListApiResponse?> GetUsenetListOrDefaultAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<IGetUsenetListApiResponse?> GetUsenetListOrDefaultAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, Option<bool> cached = default, Option<bool> airlocked = default, Option<bool> hasTags = default, Option<List<string>> tag = default, Option<string> tagMatch = default, Option<List<string>> downloadState = default, Option<List<string>> progress = default, Option<List<string>> downloadSpeed = default, Option<List<string>> eta = default, Option<List<string>> size = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Request Download Link
@@ -6551,7 +6571,42 @@ namespace TorBox.Sdk.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatGetUsenetList(ref Option<long> id, ref Option<bool> bypassCache, ref Option<long> offset, ref Option<long> limit, ref Option<bool> files, ref Option<bool> active);
+        partial void FormatGetUsenetList(ref Option<long> id, ref Option<bool> bypassCache, ref Option<long> offset, ref Option<long> limit, ref Option<bool> files, ref Option<bool> active, ref Option<bool> cached, ref Option<bool> airlocked, ref Option<bool> hasTags, Option<List<string>> tag, ref Option<string> tagMatch, Option<List<string>> downloadState, Option<List<string>> progress, Option<List<string>> downloadSpeed, Option<List<string>> eta, Option<List<string>> size);
+
+        /// <summary>
+        /// Validates the request parameters
+        /// </summary>
+        /// <param name="tag"></param>
+        /// <param name="tagMatch"></param>
+        /// <param name="downloadState"></param>
+        /// <param name="progress"></param>
+        /// <param name="downloadSpeed"></param>
+        /// <param name="eta"></param>
+        /// <param name="size"></param>
+        /// <returns></returns>
+        private void ValidateGetUsenetList(Option<List<string>> tag, Option<string> tagMatch, Option<List<string>> downloadState, Option<List<string>> progress, Option<List<string>> downloadSpeed, Option<List<string>> eta, Option<List<string>> size)
+        {
+            if (tag.IsSet && tag.Value == null)
+                throw new ArgumentNullException(nameof(tag));
+
+            if (tagMatch.IsSet && tagMatch.Value == null)
+                throw new ArgumentNullException(nameof(tagMatch));
+
+            if (downloadState.IsSet && downloadState.Value == null)
+                throw new ArgumentNullException(nameof(downloadState));
+
+            if (progress.IsSet && progress.Value == null)
+                throw new ArgumentNullException(nameof(progress));
+
+            if (downloadSpeed.IsSet && downloadSpeed.Value == null)
+                throw new ArgumentNullException(nameof(downloadSpeed));
+
+            if (eta.IsSet && eta.Value == null)
+                throw new ArgumentNullException(nameof(eta));
+
+            if (size.IsSet && size.Value == null)
+                throw new ArgumentNullException(nameof(size));
+        }
 
         /// <summary>
         /// Processes the server response
@@ -6563,10 +6618,20 @@ namespace TorBox.Sdk.Api
         /// <param name="limit"></param>
         /// <param name="files"></param>
         /// <param name="active"></param>
-        private void AfterGetUsenetListDefaultImplementation(IGetUsenetListApiResponse apiResponseLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active)
+        /// <param name="cached"></param>
+        /// <param name="airlocked"></param>
+        /// <param name="hasTags"></param>
+        /// <param name="tag"></param>
+        /// <param name="tagMatch"></param>
+        /// <param name="downloadState"></param>
+        /// <param name="progress"></param>
+        /// <param name="downloadSpeed"></param>
+        /// <param name="eta"></param>
+        /// <param name="size"></param>
+        private void AfterGetUsenetListDefaultImplementation(IGetUsenetListApiResponse apiResponseLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active, Option<bool> cached, Option<bool> airlocked, Option<bool> hasTags, Option<List<string>> tag, Option<string> tagMatch, Option<List<string>> downloadState, Option<List<string>> progress, Option<List<string>> downloadSpeed, Option<List<string>> eta, Option<List<string>> size)
         {
             bool suppressDefaultLog = false;
-            AfterGetUsenetList(ref suppressDefaultLog, apiResponseLocalVar, id, bypassCache, offset, limit, files, active);
+            AfterGetUsenetList(ref suppressDefaultLog, apiResponseLocalVar, id, bypassCache, offset, limit, files, active, cached, airlocked, hasTags, tag, tagMatch, downloadState, progress, downloadSpeed, eta, size);
             if (!suppressDefaultLog)
                 Logger.LogInformation(RestLogEvents.ApiRequestCompleted, "{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -6582,7 +6647,17 @@ namespace TorBox.Sdk.Api
         /// <param name="limit"></param>
         /// <param name="files"></param>
         /// <param name="active"></param>
-        partial void AfterGetUsenetList(ref bool suppressDefaultLog, IGetUsenetListApiResponse apiResponseLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active);
+        /// <param name="cached"></param>
+        /// <param name="airlocked"></param>
+        /// <param name="hasTags"></param>
+        /// <param name="tag"></param>
+        /// <param name="tagMatch"></param>
+        /// <param name="downloadState"></param>
+        /// <param name="progress"></param>
+        /// <param name="downloadSpeed"></param>
+        /// <param name="eta"></param>
+        /// <param name="size"></param>
+        partial void AfterGetUsenetList(ref bool suppressDefaultLog, IGetUsenetListApiResponse apiResponseLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active, Option<bool> cached, Option<bool> airlocked, Option<bool> hasTags, Option<List<string>> tag, Option<string> tagMatch, Option<List<string>> downloadState, Option<List<string>> progress, Option<List<string>> downloadSpeed, Option<List<string>> eta, Option<List<string>> size);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -6596,10 +6671,20 @@ namespace TorBox.Sdk.Api
         /// <param name="limit"></param>
         /// <param name="files"></param>
         /// <param name="active"></param>
-        private void OnErrorGetUsenetListDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active)
+        /// <param name="cached"></param>
+        /// <param name="airlocked"></param>
+        /// <param name="hasTags"></param>
+        /// <param name="tag"></param>
+        /// <param name="tagMatch"></param>
+        /// <param name="downloadState"></param>
+        /// <param name="progress"></param>
+        /// <param name="downloadSpeed"></param>
+        /// <param name="eta"></param>
+        /// <param name="size"></param>
+        private void OnErrorGetUsenetListDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active, Option<bool> cached, Option<bool> airlocked, Option<bool> hasTags, Option<List<string>> tag, Option<string> tagMatch, Option<List<string>> downloadState, Option<List<string>> progress, Option<List<string>> downloadSpeed, Option<List<string>> eta, Option<List<string>> size)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorGetUsenetList(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, id, bypassCache, offset, limit, files, active);
+            OnErrorGetUsenetList(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, id, bypassCache, offset, limit, files, active, cached, airlocked, hasTags, tag, tagMatch, downloadState, progress, downloadSpeed, eta, size);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(RestLogEvents.ApiRequestFailed, exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -6617,24 +6702,44 @@ namespace TorBox.Sdk.Api
         /// <param name="limit"></param>
         /// <param name="files"></param>
         /// <param name="active"></param>
-        partial void OnErrorGetUsenetList(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active);
+        /// <param name="cached"></param>
+        /// <param name="airlocked"></param>
+        /// <param name="hasTags"></param>
+        /// <param name="tag"></param>
+        /// <param name="tagMatch"></param>
+        /// <param name="downloadState"></param>
+        /// <param name="progress"></param>
+        /// <param name="downloadSpeed"></param>
+        /// <param name="eta"></param>
+        /// <param name="size"></param>
+        partial void OnErrorGetUsenetList(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active, Option<bool> cached, Option<bool> airlocked, Option<bool> hasTags, Option<List<string>> tag, Option<string> tagMatch, Option<List<string>> downloadState, Option<List<string>> progress, Option<List<string>> downloadSpeed, Option<List<string>> eta, Option<List<string>> size);
 
         /// <summary>
-        /// Get Usenet List ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// Get Usenet List ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of usenet downloads. With an &#x60;id&#x60;, it is that one usenet download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. The by id example shows as &#x60;null&#x60; every field of a usenet download that can be, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example &#x60;?download_state&#x3D;failed&amp;size&#x3D;gt:1073741824&#x60;. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching usenet downloads.  - Without filters, the list may return one more item than &#x60;limit&#x60; (&#x60;limit + 1&#x60;). With a filter set it returns at most &#x60;limit&#x60; usenet downloads.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a usenet download needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it. Common states are &#x60;downloading&#x60;, &#x60;queued&#x60;, &#x60;paused&#x60;, &#x60;fetching&#x60;, &#x60;extracting&#x60;, &#x60;verifying&#x60;, &#x60;repairing&#x60;, &#x60;processing&#x60;, &#x60;completed&#x60;, &#x60;cached&#x60;, &#x60;missing&#x60;, &#x60;expired&#x60;, &#x60;reported missing&#x60;, &#x60;failed&#x60;, &#x60;failed (encrypted)&#x60;, &#x60;failed (uploading)&#x60;, and other &#x60;failed (&lt;reason&gt;)&#x60; states.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60; and &#x60;size&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; accepts decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A usenet download with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - Torrent-only filters (&#x60;private&#x60;, &#x60;seed&#x60;, &#x60;has_magnet&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60;, &#x60;ratio&#x60;) do not apply here and are ignored.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </summary>
-        /// <param name="id">Determines the usenet download requested, will return an object rather than list. Optional. (optional)</param>
+        /// <param name="id">Determines the usenet download requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
         /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)</param>
-        /// <param name="offset">Determines the offset of items to get from the database. Default is 0. Optional. (optional, default to 0)</param>
-        /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000)</param>
+        /// <param name="offset">Determines the offset of items to get from the database. With filters, it skips that many matching usenet downloads. Default is 0. Optional. (optional, default to 0)</param>
+        /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Without filters, up to one more item may be returned. Optional. (optional, default to 1000)</param>
         /// <param name="files">Exclude files from response. Optional (optional, default to true)</param>
-        /// <param name="active">Shows only active downloads. Optional (optional)</param>
+        /// <param name="active">Shows only active (true) or only inactive (false) downloads. Optional. (optional)</param>
+        /// <param name="cached">Shows only cached (true) or only uncached (false) usenet downloads. Optional. (optional)</param>
+        /// <param name="airlocked">Shows only airlocked (true) or only not airlocked (false) usenet downloads. Optional. (optional)</param>
+        /// <param name="hasTags">Shows only usenet downloads with at least one tag (true), or with no tags (false). Optional. (optional)</param>
+        /// <param name="tag">Shows only usenet downloads with these tags, ignoring case. Repeat it for several tags. Optional. (optional)</param>
+        /// <param name="tagMatch">How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. (optional, default to any)</param>
+        /// <param name="downloadState">Shows only usenet downloads in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. (optional)</param>
+        /// <param name="progress">Shows only usenet downloads whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. (optional)</param>
+        /// <param name="downloadSpeed">Shows only usenet downloads whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="eta">Shows only usenet downloads whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. (optional)</param>
+        /// <param name="size">Shows only usenet downloads whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetUsenetListApiResponse"/>&gt;</returns>
-        public async Task<IGetUsenetListApiResponse?> GetUsenetListOrDefaultAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetUsenetListApiResponse?> GetUsenetListOrDefaultAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, Option<bool> cached = default, Option<bool> airlocked = default, Option<bool> hasTags = default, Option<List<string>> tag = default, Option<string> tagMatch = default, Option<List<string>> downloadState = default, Option<List<string>> progress = default, Option<List<string>> downloadSpeed = default, Option<List<string>> eta = default, Option<List<string>> size = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await GetUsenetListAsync(id, bypassCache, offset, limit, files, active, cancellationToken).ConfigureAwait(false);
+                return await GetUsenetListAsync(id, bypassCache, offset, limit, files, active, cached, airlocked, hasTags, tag, tagMatch, downloadState, progress, downloadSpeed, eta, size, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -6643,24 +6748,36 @@ namespace TorBox.Sdk.Api
         }
 
         /// <summary>
-        /// Get Usenet List ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// Get Usenet List ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of usenet downloads. With an &#x60;id&#x60;, it is that one usenet download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. The by id example shows as &#x60;null&#x60; every field of a usenet download that can be, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example &#x60;?download_state&#x3D;failed&amp;size&#x3D;gt:1073741824&#x60;. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching usenet downloads.  - Without filters, the list may return one more item than &#x60;limit&#x60; (&#x60;limit + 1&#x60;). With a filter set it returns at most &#x60;limit&#x60; usenet downloads.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a usenet download needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it. Common states are &#x60;downloading&#x60;, &#x60;queued&#x60;, &#x60;paused&#x60;, &#x60;fetching&#x60;, &#x60;extracting&#x60;, &#x60;verifying&#x60;, &#x60;repairing&#x60;, &#x60;processing&#x60;, &#x60;completed&#x60;, &#x60;cached&#x60;, &#x60;missing&#x60;, &#x60;expired&#x60;, &#x60;reported missing&#x60;, &#x60;failed&#x60;, &#x60;failed (encrypted)&#x60;, &#x60;failed (uploading)&#x60;, and other &#x60;failed (&lt;reason&gt;)&#x60; states.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60; and &#x60;size&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; accepts decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A usenet download with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - Torrent-only filters (&#x60;private&#x60;, &#x60;seed&#x60;, &#x60;has_magnet&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60;, &#x60;ratio&#x60;) do not apply here and are ignored.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">Determines the usenet download requested, will return an object rather than list. Optional. (optional)</param>
+        /// <param name="id">Determines the usenet download requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
         /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)</param>
-        /// <param name="offset">Determines the offset of items to get from the database. Default is 0. Optional. (optional, default to 0)</param>
-        /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000)</param>
+        /// <param name="offset">Determines the offset of items to get from the database. With filters, it skips that many matching usenet downloads. Default is 0. Optional. (optional, default to 0)</param>
+        /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Without filters, up to one more item may be returned. Optional. (optional, default to 1000)</param>
         /// <param name="files">Exclude files from response. Optional (optional, default to true)</param>
-        /// <param name="active">Shows only active downloads. Optional (optional)</param>
+        /// <param name="active">Shows only active (true) or only inactive (false) downloads. Optional. (optional)</param>
+        /// <param name="cached">Shows only cached (true) or only uncached (false) usenet downloads. Optional. (optional)</param>
+        /// <param name="airlocked">Shows only airlocked (true) or only not airlocked (false) usenet downloads. Optional. (optional)</param>
+        /// <param name="hasTags">Shows only usenet downloads with at least one tag (true), or with no tags (false). Optional. (optional)</param>
+        /// <param name="tag">Shows only usenet downloads with these tags, ignoring case. Repeat it for several tags. Optional. (optional)</param>
+        /// <param name="tagMatch">How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. (optional, default to any)</param>
+        /// <param name="downloadState">Shows only usenet downloads in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. (optional)</param>
+        /// <param name="progress">Shows only usenet downloads whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. (optional)</param>
+        /// <param name="downloadSpeed">Shows only usenet downloads whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
+        /// <param name="eta">Shows only usenet downloads whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. (optional)</param>
+        /// <param name="size">Shows only usenet downloads whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="IGetUsenetListApiResponse"/>&gt;</returns>
-        public async Task<IGetUsenetListApiResponse> GetUsenetListAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<IGetUsenetListApiResponse> GetUsenetListAsync(Option<long> id = default, Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, Option<bool> cached = default, Option<bool> airlocked = default, Option<bool> hasTags = default, Option<List<string>> tag = default, Option<string> tagMatch = default, Option<List<string>> downloadState = default, Option<List<string>> progress = default, Option<List<string>> downloadSpeed = default, Option<List<string>> eta = default, Option<List<string>> size = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatGetUsenetList(ref id, ref bypassCache, ref offset, ref limit, ref files, ref active);
+                ValidateGetUsenetList(tag, tagMatch, downloadState, progress, downloadSpeed, eta, size);
+
+                FormatGetUsenetList(ref id, ref bypassCache, ref offset, ref limit, ref files, ref active, ref cached, ref airlocked, ref hasTags, tag, ref tagMatch, downloadState, progress, downloadSpeed, eta, size);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -6690,6 +6807,36 @@ namespace TorBox.Sdk.Api
 
                     if (active.IsSet)
                         parseQueryStringLocalVar["active"] = ClientUtils.ParameterToString(active.Value);
+
+                    if (cached.IsSet)
+                        parseQueryStringLocalVar["cached"] = ClientUtils.ParameterToString(cached.Value);
+
+                    if (airlocked.IsSet)
+                        parseQueryStringLocalVar["airlocked"] = ClientUtils.ParameterToString(airlocked.Value);
+
+                    if (hasTags.IsSet)
+                        parseQueryStringLocalVar["has_tags"] = ClientUtils.ParameterToString(hasTags.Value);
+
+                    if (tag.IsSet)
+                        parseQueryStringLocalVar["tag"] = ClientUtils.ParameterToString(tag.Value);
+
+                    if (tagMatch.IsSet)
+                        parseQueryStringLocalVar["tag_match"] = ClientUtils.ParameterToString(tagMatch.Value);
+
+                    if (downloadState.IsSet)
+                        parseQueryStringLocalVar["download_state"] = ClientUtils.ParameterToString(downloadState.Value);
+
+                    if (progress.IsSet)
+                        parseQueryStringLocalVar["progress"] = ClientUtils.ParameterToString(progress.Value);
+
+                    if (downloadSpeed.IsSet)
+                        parseQueryStringLocalVar["download_speed"] = ClientUtils.ParameterToString(downloadSpeed.Value);
+
+                    if (eta.IsSet)
+                        parseQueryStringLocalVar["eta"] = ClientUtils.ParameterToString(eta.Value);
+
+                    if (size.IsSet)
+                        parseQueryStringLocalVar["size"] = ClientUtils.ParameterToString(size.Value);
 
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
@@ -6728,7 +6875,7 @@ namespace TorBox.Sdk.Api
                             }
                         }
 
-                        AfterGetUsenetListDefaultImplementation(apiResponseLocalVar, id, bypassCache, offset, limit, files, active);
+                        AfterGetUsenetListDefaultImplementation(apiResponseLocalVar, id, bypassCache, offset, limit, files, active, cached, airlocked, hasTags, tag, tagMatch, downloadState, progress, downloadSpeed, eta, size);
 
                         Events.ExecuteOnGetUsenetList(apiResponseLocalVar);
 
@@ -6742,7 +6889,7 @@ namespace TorBox.Sdk.Api
             }
             catch(Exception e)
             {
-                OnErrorGetUsenetListDefaultImplementation(e, "/v1/api/usenet/mylist", uriBuilderLocalVar.Path, id, bypassCache, offset, limit, files, active);
+                OnErrorGetUsenetListDefaultImplementation(e, "/v1/api/usenet/mylist", uriBuilderLocalVar.Path, id, bypassCache, offset, limit, files, active, cached, airlocked, hasTags, tag, tagMatch, downloadState, progress, downloadSpeed, eta, size);
                 Events.ExecuteOnErrorGetUsenetList(e);
                 throw;
             }

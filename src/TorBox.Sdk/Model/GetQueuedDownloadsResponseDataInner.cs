@@ -44,9 +44,9 @@ namespace TorBox.Sdk.Model
         /// <param name="nameOverride">nameOverride</param>
         /// <param name="seedTorrentOverride">seedTorrentOverride</param>
         [JsonConstructor]
-        public GetQueuedDownloadsResponseDataInner(Option<long?> id = default, Option<string?> createdAt = default, Option<string?> magnet = default, Option<string?> torrentFile = default, Option<string?> hash = default, Option<string?> name = default, Option<string?> type = default, Option<string?> nameOverride = default, Option<long?> seedTorrentOverride = default)
+        public GetQueuedDownloadsResponseDataInner(long id, Option<string?> createdAt = default, Option<string?> magnet = default, Option<string?> torrentFile = default, Option<string?> hash = default, Option<string?> name = default, Option<string?> type = default, Option<string?> nameOverride = default, Option<long?> seedTorrentOverride = default)
         {
-            IdOption = id;
+            Id = id;
             CreatedAtOption = createdAt;
             MagnetOption = magnet;
             TorrentFileOption = torrentFile;
@@ -61,17 +61,10 @@ namespace TorBox.Sdk.Model
         partial void OnCreated();
 
         /// <summary>
-        /// Used to track the state of Id
-        /// </summary>
-        [JsonIgnore]
-        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<long?> IdOption { get; private set; }
-
-        /// <summary>
         /// Gets or Sets Id
         /// </summary>
         [JsonPropertyName("id")]
-        public long? Id { get { return this.IdOption.Value; } set { this.IdOption = new(value); } }
+        public long Id { get; set; }
 
         /// <summary>
         /// Used to track the state of CreatedAt
@@ -280,10 +273,10 @@ namespace TorBox.Sdk.Model
                             createdAt = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
                         case "magnet":
-                            magnet = new Option<string?>(utf8JsonReader.GetString()!);
+                            magnet = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "torrent_file":
-                            torrentFile = new Option<string?>(utf8JsonReader.GetString()!);
+                            torrentFile = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "hash":
                             hash = new Option<string?>(utf8JsonReader.GetString()!);
@@ -295,7 +288,7 @@ namespace TorBox.Sdk.Model
                             type = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
                         case "name_override":
-                            nameOverride = new Option<string?>(utf8JsonReader.GetString()!);
+                            nameOverride = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "seed_torrent_override":
                             seedTorrentOverride = new Option<long?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (long?)null : utf8JsonReader.GetInt64());
@@ -306,17 +299,14 @@ namespace TorBox.Sdk.Model
                 }
             }
 
+            if (!id.IsSet)
+                throw new JsonException("Property is required for class GetQueuedDownloadsResponseDataInner: id.");
+
             if (id.IsSet && id.Value == null)
                 throw new JsonException("Property is not nullable for class GetQueuedDownloadsResponseDataInner: id.");
 
             if (createdAt.IsSet && createdAt.Value == null)
                 throw new JsonException("Property is not nullable for class GetQueuedDownloadsResponseDataInner: created_at.");
-
-            if (magnet.IsSet && magnet.Value == null)
-                throw new JsonException("Property is not nullable for class GetQueuedDownloadsResponseDataInner: magnet.");
-
-            if (torrentFile.IsSet && torrentFile.Value == null)
-                throw new JsonException("Property is not nullable for class GetQueuedDownloadsResponseDataInner: torrent_file.");
 
             if (hash.IsSet && hash.Value == null)
                 throw new JsonException("Property is not nullable for class GetQueuedDownloadsResponseDataInner: hash.");
@@ -327,13 +317,7 @@ namespace TorBox.Sdk.Model
             if (type.IsSet && type.Value == null)
                 throw new JsonException("Property is not nullable for class GetQueuedDownloadsResponseDataInner: type.");
 
-            if (nameOverride.IsSet && nameOverride.Value == null)
-                throw new JsonException("Property is not nullable for class GetQueuedDownloadsResponseDataInner: name_override.");
-
-            if (seedTorrentOverride.IsSet && seedTorrentOverride.Value == null)
-                throw new JsonException("Property is not nullable for class GetQueuedDownloadsResponseDataInner: seed_torrent_override.");
-
-            return new GetQueuedDownloadsResponseDataInner(id, createdAt, magnet, torrentFile, hash, name, type, nameOverride, seedTorrentOverride);
+            return new GetQueuedDownloadsResponseDataInner(id.Value!.Value!, createdAt, magnet, torrentFile, hash, name, type, nameOverride, seedTorrentOverride);
         }
 
         /// <summary>
@@ -358,17 +342,8 @@ namespace TorBox.Sdk.Model
         /// <param name="jsonSerializerOptions"></param>
         public void WriteProperties(Utf8JsonWriter writer, GetQueuedDownloadsResponseDataInner getQueuedDownloadsResponseDataInner, JsonSerializerOptions jsonSerializerOptions)
         {
-            if (getQueuedDownloadsResponseDataInner.IdOption.IsSet && getQueuedDownloadsResponseDataInner.Id == null)
-                throw new JsonException("Cannot write null property GetQueuedDownloadsResponseDataInner.Id to non-nullable JSON property 'id'.");
-
             if (getQueuedDownloadsResponseDataInner.CreatedAtOption.IsSet && getQueuedDownloadsResponseDataInner.CreatedAt == null)
                 throw new JsonException("Cannot write null property GetQueuedDownloadsResponseDataInner.CreatedAt to non-nullable JSON property 'created_at'.");
-
-            if (getQueuedDownloadsResponseDataInner.MagnetOption.IsSet && getQueuedDownloadsResponseDataInner.Magnet == null)
-                throw new JsonException("Cannot write null property GetQueuedDownloadsResponseDataInner.Magnet to non-nullable JSON property 'magnet'.");
-
-            if (getQueuedDownloadsResponseDataInner.TorrentFileOption.IsSet && getQueuedDownloadsResponseDataInner.TorrentFile == null)
-                throw new JsonException("Cannot write null property GetQueuedDownloadsResponseDataInner.TorrentFile to non-nullable JSON property 'torrent_file'.");
 
             if (getQueuedDownloadsResponseDataInner.HashOption.IsSet && getQueuedDownloadsResponseDataInner.Hash == null)
                 throw new JsonException("Cannot write null property GetQueuedDownloadsResponseDataInner.Hash to non-nullable JSON property 'hash'.");
@@ -379,23 +354,22 @@ namespace TorBox.Sdk.Model
             if (getQueuedDownloadsResponseDataInner.TypeOption.IsSet && getQueuedDownloadsResponseDataInner.Type == null)
                 throw new JsonException("Cannot write null property GetQueuedDownloadsResponseDataInner.Type to non-nullable JSON property 'type'.");
 
-            if (getQueuedDownloadsResponseDataInner.NameOverrideOption.IsSet && getQueuedDownloadsResponseDataInner.NameOverride == null)
-                throw new JsonException("Cannot write null property GetQueuedDownloadsResponseDataInner.NameOverride to non-nullable JSON property 'name_override'.");
-
-            if (getQueuedDownloadsResponseDataInner.SeedTorrentOverrideOption.IsSet && getQueuedDownloadsResponseDataInner.SeedTorrentOverride == null)
-                throw new JsonException("Cannot write null property GetQueuedDownloadsResponseDataInner.SeedTorrentOverride to non-nullable JSON property 'seed_torrent_override'.");
-
-            if (getQueuedDownloadsResponseDataInner.IdOption.IsSet)
-                writer.WriteNumber("id", getQueuedDownloadsResponseDataInner.IdOption.Value!.Value);
+            writer.WriteNumber("id", getQueuedDownloadsResponseDataInner.Id);
 
             if (getQueuedDownloadsResponseDataInner.CreatedAtOption.IsSet)
                 writer.WriteString("created_at", getQueuedDownloadsResponseDataInner.CreatedAt);
 
             if (getQueuedDownloadsResponseDataInner.MagnetOption.IsSet)
-                writer.WriteString("magnet", getQueuedDownloadsResponseDataInner.Magnet);
+                if (getQueuedDownloadsResponseDataInner.MagnetOption.Value != null)
+                    writer.WriteString("magnet", getQueuedDownloadsResponseDataInner.Magnet);
+                else
+                    writer.WriteNull("magnet");
 
             if (getQueuedDownloadsResponseDataInner.TorrentFileOption.IsSet)
-                writer.WriteString("torrent_file", getQueuedDownloadsResponseDataInner.TorrentFile);
+                if (getQueuedDownloadsResponseDataInner.TorrentFileOption.Value != null)
+                    writer.WriteString("torrent_file", getQueuedDownloadsResponseDataInner.TorrentFile);
+                else
+                    writer.WriteNull("torrent_file");
 
             if (getQueuedDownloadsResponseDataInner.HashOption.IsSet)
                 writer.WriteString("hash", getQueuedDownloadsResponseDataInner.Hash);
@@ -407,10 +381,16 @@ namespace TorBox.Sdk.Model
                 writer.WriteString("type", getQueuedDownloadsResponseDataInner.Type);
 
             if (getQueuedDownloadsResponseDataInner.NameOverrideOption.IsSet)
-                writer.WriteString("name_override", getQueuedDownloadsResponseDataInner.NameOverride);
+                if (getQueuedDownloadsResponseDataInner.NameOverrideOption.Value != null)
+                    writer.WriteString("name_override", getQueuedDownloadsResponseDataInner.NameOverride);
+                else
+                    writer.WriteNull("name_override");
 
             if (getQueuedDownloadsResponseDataInner.SeedTorrentOverrideOption.IsSet)
-                writer.WriteNumber("seed_torrent_override", getQueuedDownloadsResponseDataInner.SeedTorrentOverrideOption.Value!.Value);
+                if (getQueuedDownloadsResponseDataInner.SeedTorrentOverrideOption.Value != null)
+                    writer.WriteNumber("seed_torrent_override", getQueuedDownloadsResponseDataInner.SeedTorrentOverrideOption.Value!.Value);
+                else
+                    writer.WriteNull("seed_torrent_override");
         }
     }
 }

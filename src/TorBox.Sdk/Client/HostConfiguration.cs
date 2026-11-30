@@ -113,6 +113,8 @@ namespace TorBox.Sdk.Client
             _jsonOptions.Converters.Add(new GetChangelogsJsonResponseJsonConverter());
             _jsonOptions.Converters.Add(new GetChangelogsJsonResponseDataInnerJsonConverter());
             _jsonOptions.Converters.Add(new GetConfirmationCodeResponseJsonConverter());
+            _jsonOptions.Converters.Add(new GetDownloadListResponseJsonConverter());
+            _jsonOptions.Converters.Add(new GetDownloadListResponseDataInnerJsonConverter());
             _jsonOptions.Converters.Add(new GetHosterListResponseJsonConverter());
             _jsonOptions.Converters.Add(new GetHosterListResponseDataInnerJsonConverter());
             _jsonOptions.Converters.Add(new GetNewsServerAccountResponseJsonConverter());
@@ -216,6 +218,8 @@ namespace TorBox.Sdk.Client
             _jsonOptions.Converters.Add(new RequestWebDownloadLinksGetResponseJsonConverter());
             _jsonOptions.Converters.Add(new RequestWebDownloadLinksPostResponseJsonConverter());
             _jsonOptions.Converters.Add(new ResetNewsServerAccountPasswordResponseJsonConverter());
+            _jsonOptions.Converters.Add(new SearchDownloadsResponseJsonConverter());
+            _jsonOptions.Converters.Add(new SearchDownloadsResponseDataInnerJsonConverter());
             _jsonOptions.Converters.Add(new SendTestNotificationResponseJsonConverter());
             _jsonOptions.Converters.Add(new StartDeviceCodeAuthorizationProcessResponseJsonConverter());
             _jsonOptions.Converters.Add(new StartDeviceCodeAuthorizationProcessResponseDataJsonConverter());
@@ -232,6 +236,7 @@ namespace TorBox.Sdk.Client
             _services.AddSingleton(jsonSerializerOptionsProvider);
             _services.AddSingleton<IApiFactory, ApiFactory>();
             _services.AddSingleton<AssistantApiEvents>();
+            _services.AddSingleton<DownloadsApiEvents>();
             _services.AddSingleton<GeneralApiEvents>();
             _services.AddSingleton<IntegrationsApiEvents>();
             _services.AddSingleton<NotificationsApiEvents>();
@@ -290,6 +295,7 @@ namespace TorBox.Sdk.Client
             List<IHttpClientBuilder> builders = new List<IHttpClientBuilder>();
 
             builders.Add(_services.AddHttpClient<IAssistantApi, AssistantApi>("TorBox.Sdk.Api.IAssistantApi", client));
+            builders.Add(_services.AddHttpClient<IDownloadsApi, DownloadsApi>("TorBox.Sdk.Api.IDownloadsApi", client));
             builders.Add(_services.AddHttpClient<IGeneralApi, GeneralApi>("TorBox.Sdk.Api.IGeneralApi", client));
             builders.Add(_services.AddHttpClient<IIntegrationsApi, IntegrationsApi>("TorBox.Sdk.Api.IIntegrationsApi", client));
             builders.Add(_services.AddHttpClient<INotificationsApi, NotificationsApi>("TorBox.Sdk.Api.INotificationsApi", client));

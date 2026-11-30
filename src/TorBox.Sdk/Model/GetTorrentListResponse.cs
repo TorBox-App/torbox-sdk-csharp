@@ -39,7 +39,7 @@ namespace TorBox.Sdk.Model
         /// <param name="error">error</param>
         /// <param name="data">data</param>
         [JsonConstructor]
-        public GetTorrentListResponse(bool success, string detail, Option<string?> error = default, Option<List<GetTorrentListResponseDataInner>?> data = default)
+        public GetTorrentListResponse(bool success, string detail, Option<string?> error = default, Option<Object?> data = default)
         {
             Success = success;
             Detail = detail;
@@ -80,13 +80,13 @@ namespace TorBox.Sdk.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<List<GetTorrentListResponseDataInner>?> DataOption { get; private set; }
+        public Option<Object?> DataOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets Data
         /// </summary>
         [JsonPropertyName("data")]
-        public List<GetTorrentListResponseDataInner>? Data { get { return this.DataOption.Value; } set { this.DataOption = new(value); } }
+        public Object? Data { get { return this.DataOption.Value; } set { this.DataOption = new(value); } }
 
         /// <summary>
         /// Gets or Sets additional properties
@@ -157,7 +157,7 @@ namespace TorBox.Sdk.Model
             Option<bool?> success = default;
             Option<string?> detail = default;
             Option<string?> error = default;
-            Option<List<GetTorrentListResponseDataInner>?> data = default;
+            Option<Object?> data = default;
 
             while (utf8JsonReader.Read())
             {
@@ -184,7 +184,7 @@ namespace TorBox.Sdk.Model
                             error = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "data":
-                            data = new Option<List<GetTorrentListResponseDataInner>?>(JsonSerializer.Deserialize<List<GetTorrentListResponseDataInner>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            data = new Option<Object?>(JsonSerializer.Deserialize<Object>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         default:
                             break;
@@ -203,9 +203,6 @@ namespace TorBox.Sdk.Model
 
             if (detail.IsSet && detail.Value == null)
                 throw new JsonException("Property is not nullable for class GetTorrentListResponse: detail.");
-
-            if (data.IsSet && data.Value == null)
-                throw new JsonException("Property is not nullable for class GetTorrentListResponse: data.");
 
             return new GetTorrentListResponse(success.Value!.Value!, detail.Value!, error, data);
         }
@@ -232,9 +229,6 @@ namespace TorBox.Sdk.Model
         /// <param name="jsonSerializerOptions"></param>
         public void WriteProperties(Utf8JsonWriter writer, GetTorrentListResponse getTorrentListResponse, JsonSerializerOptions jsonSerializerOptions)
         {
-            if (getTorrentListResponse.DataOption.IsSet && getTorrentListResponse.Data == null)
-                throw new JsonException("Cannot write null property GetTorrentListResponse.Data to non-nullable JSON property 'data'.");
-
             writer.WriteBoolean("success", getTorrentListResponse.Success);
 
             writer.WriteString("detail", getTorrentListResponse.Detail);
@@ -246,10 +240,13 @@ namespace TorBox.Sdk.Model
                     writer.WriteNull("error");
 
             if (getTorrentListResponse.DataOption.IsSet)
-            {
-                writer.WritePropertyName("data");
-                JsonSerializer.Serialize(writer, getTorrentListResponse.Data, jsonSerializerOptions);
-            }
+                if (getTorrentListResponse.DataOption.Value != null)
+                {
+                    writer.WritePropertyName("data");
+                    JsonSerializer.Serialize(writer, getTorrentListResponse.Data, jsonSerializerOptions);
+                }
+                else
+                    writer.WriteNull("data");
         }
     }
 }

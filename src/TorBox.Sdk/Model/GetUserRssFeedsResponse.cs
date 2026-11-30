@@ -39,7 +39,7 @@ namespace TorBox.Sdk.Model
         /// <param name="error">error</param>
         /// <param name="data">data</param>
         [JsonConstructor]
-        public GetUserRssFeedsResponse(bool success, string detail, Option<string?> error = default, Option<List<GetUserRssFeedsResponseDataInner>?> data = default)
+        public GetUserRssFeedsResponse(bool success, string detail, Option<string?> error = default, Option<Object?> data = default)
         {
             Success = success;
             Detail = detail;
@@ -80,13 +80,13 @@ namespace TorBox.Sdk.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<List<GetUserRssFeedsResponseDataInner>?> DataOption { get; private set; }
+        public Option<Object?> DataOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets Data
         /// </summary>
         [JsonPropertyName("data")]
-        public List<GetUserRssFeedsResponseDataInner>? Data { get { return this.DataOption.Value; } set { this.DataOption = new(value); } }
+        public Object? Data { get { return this.DataOption.Value; } set { this.DataOption = new(value); } }
 
         /// <summary>
         /// Gets or Sets additional properties
@@ -157,7 +157,7 @@ namespace TorBox.Sdk.Model
             Option<bool?> success = default;
             Option<string?> detail = default;
             Option<string?> error = default;
-            Option<List<GetUserRssFeedsResponseDataInner>?> data = default;
+            Option<Object?> data = default;
 
             while (utf8JsonReader.Read())
             {
@@ -184,7 +184,7 @@ namespace TorBox.Sdk.Model
                             error = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "data":
-                            data = new Option<List<GetUserRssFeedsResponseDataInner>?>(JsonSerializer.Deserialize<List<GetUserRssFeedsResponseDataInner>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            data = new Option<Object?>(JsonSerializer.Deserialize<Object>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         default:
                             break;
@@ -203,9 +203,6 @@ namespace TorBox.Sdk.Model
 
             if (detail.IsSet && detail.Value == null)
                 throw new JsonException("Property is not nullable for class GetUserRssFeedsResponse: detail.");
-
-            if (data.IsSet && data.Value == null)
-                throw new JsonException("Property is not nullable for class GetUserRssFeedsResponse: data.");
 
             return new GetUserRssFeedsResponse(success.Value!.Value!, detail.Value!, error, data);
         }
@@ -232,9 +229,6 @@ namespace TorBox.Sdk.Model
         /// <param name="jsonSerializerOptions"></param>
         public void WriteProperties(Utf8JsonWriter writer, GetUserRssFeedsResponse getUserRssFeedsResponse, JsonSerializerOptions jsonSerializerOptions)
         {
-            if (getUserRssFeedsResponse.DataOption.IsSet && getUserRssFeedsResponse.Data == null)
-                throw new JsonException("Cannot write null property GetUserRssFeedsResponse.Data to non-nullable JSON property 'data'.");
-
             writer.WriteBoolean("success", getUserRssFeedsResponse.Success);
 
             writer.WriteString("detail", getUserRssFeedsResponse.Detail);
@@ -246,10 +240,13 @@ namespace TorBox.Sdk.Model
                     writer.WriteNull("error");
 
             if (getUserRssFeedsResponse.DataOption.IsSet)
-            {
-                writer.WritePropertyName("data");
-                JsonSerializer.Serialize(writer, getUserRssFeedsResponse.Data, jsonSerializerOptions);
-            }
+                if (getUserRssFeedsResponse.DataOption.Value != null)
+                {
+                    writer.WritePropertyName("data");
+                    JsonSerializer.Serialize(writer, getUserRssFeedsResponse.Data, jsonSerializerOptions);
+                }
+                else
+                    writer.WriteNull("data");
         }
     }
 }

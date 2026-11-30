@@ -39,7 +39,7 @@ namespace TorBox.Sdk.Model
         /// <param name="error">error</param>
         /// <param name="data">data</param>
         [JsonConstructor]
-        public GetWebDownloadListResponse(bool success, string detail, Option<string?> error = default, Option<List<GetWebDownloadListResponseDataInner>?> data = default)
+        public GetWebDownloadListResponse(bool success, string detail, Option<string?> error = default, Option<Object?> data = default)
         {
             Success = success;
             Detail = detail;
@@ -80,13 +80,13 @@ namespace TorBox.Sdk.Model
         /// </summary>
         [JsonIgnore]
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<List<GetWebDownloadListResponseDataInner>?> DataOption { get; private set; }
+        public Option<Object?> DataOption { get; private set; }
 
         /// <summary>
         /// Gets or Sets Data
         /// </summary>
         [JsonPropertyName("data")]
-        public List<GetWebDownloadListResponseDataInner>? Data { get { return this.DataOption.Value; } set { this.DataOption = new(value); } }
+        public Object? Data { get { return this.DataOption.Value; } set { this.DataOption = new(value); } }
 
         /// <summary>
         /// Gets or Sets additional properties
@@ -157,7 +157,7 @@ namespace TorBox.Sdk.Model
             Option<bool?> success = default;
             Option<string?> detail = default;
             Option<string?> error = default;
-            Option<List<GetWebDownloadListResponseDataInner>?> data = default;
+            Option<Object?> data = default;
 
             while (utf8JsonReader.Read())
             {
@@ -184,7 +184,7 @@ namespace TorBox.Sdk.Model
                             error = new Option<string?>(utf8JsonReader.GetString());
                             break;
                         case "data":
-                            data = new Option<List<GetWebDownloadListResponseDataInner>?>(JsonSerializer.Deserialize<List<GetWebDownloadListResponseDataInner>>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            data = new Option<Object?>(JsonSerializer.Deserialize<Object>(ref utf8JsonReader, jsonSerializerOptions));
                             break;
                         default:
                             break;
@@ -203,9 +203,6 @@ namespace TorBox.Sdk.Model
 
             if (detail.IsSet && detail.Value == null)
                 throw new JsonException("Property is not nullable for class GetWebDownloadListResponse: detail.");
-
-            if (data.IsSet && data.Value == null)
-                throw new JsonException("Property is not nullable for class GetWebDownloadListResponse: data.");
 
             return new GetWebDownloadListResponse(success.Value!.Value!, detail.Value!, error, data);
         }
@@ -232,9 +229,6 @@ namespace TorBox.Sdk.Model
         /// <param name="jsonSerializerOptions"></param>
         public void WriteProperties(Utf8JsonWriter writer, GetWebDownloadListResponse getWebDownloadListResponse, JsonSerializerOptions jsonSerializerOptions)
         {
-            if (getWebDownloadListResponse.DataOption.IsSet && getWebDownloadListResponse.Data == null)
-                throw new JsonException("Cannot write null property GetWebDownloadListResponse.Data to non-nullable JSON property 'data'.");
-
             writer.WriteBoolean("success", getWebDownloadListResponse.Success);
 
             writer.WriteString("detail", getWebDownloadListResponse.Detail);
@@ -246,10 +240,13 @@ namespace TorBox.Sdk.Model
                     writer.WriteNull("error");
 
             if (getWebDownloadListResponse.DataOption.IsSet)
-            {
-                writer.WritePropertyName("data");
-                JsonSerializer.Serialize(writer, getWebDownloadListResponse.Data, jsonSerializerOptions);
-            }
+                if (getWebDownloadListResponse.DataOption.Value != null)
+                {
+                    writer.WritePropertyName("data");
+                    JsonSerializer.Serialize(writer, getWebDownloadListResponse.Data, jsonSerializerOptions);
+                }
+                else
+                    writer.WriteNull("data");
         }
     }
 }
