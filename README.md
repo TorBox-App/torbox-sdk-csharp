@@ -3,7 +3,7 @@
 .NET 10 client for the [TorBox API](https://api-docs.torbox.app).
 
 ```bash
-dotnet add package TorBox.Sdk --version 9.3.2026120601
+dotnet add package TorBox.Sdk --version 9.3.2026120701
 ```
 
 ```csharp

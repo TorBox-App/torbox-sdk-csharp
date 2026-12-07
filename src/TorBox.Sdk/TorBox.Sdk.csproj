@@ -12,7 +12,7 @@
     <Description>A library generated from a OpenAPI doc</Description>
     <Copyright>No Copyright</Copyright>
     <RootNamespace>TorBox.Sdk</RootNamespace>
-    <Version>9.3.2026120601</Version>
+    <Version>9.3.2026120701</Version>
     <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\TorBox.Sdk.xml</DocumentationFile>
     <RepositoryUrl>https://github.com/TorBox-App/torbox-sdk-csharp.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>

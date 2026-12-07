@@ -37,7 +37,7 @@ namespace TorBox.Sdk.Model
         /// <param name="success">False when the request failed. A list with nothing to return answers &#x60;ITEM_NOT_FOUND&#x60; with &#x60;success&#x60; true: the request worked, there is no data.</param>
         /// <param name="error">The error code, such as &#x60;BAD_TOKEN&#x60;. Listed in the introduction.</param>
         /// <param name="detail">What went wrong, in words.</param>
-        /// <param name="data">Extra data for some errors, usually null. For &#x60;VALIDATION_ERROR&#x60; it is the list of problems, each with &#x60;loc&#x60;, &#x60;msg&#x60; and &#x60;type&#x60;.</param>
+        /// <param name="data">Extra data for some errors, usually null.</param>
         [JsonConstructor]
         public ApiError(bool success, string error, string detail, Option<Object?> data = default)
         {
@@ -79,9 +79,9 @@ namespace TorBox.Sdk.Model
         public Option<Object?> DataOption { get; private set; }
 
         /// <summary>
-        /// Extra data for some errors, usually null. For &#x60;VALIDATION_ERROR&#x60; it is the list of problems, each with &#x60;loc&#x60;, &#x60;msg&#x60; and &#x60;type&#x60;.
+        /// Extra data for some errors, usually null.
         /// </summary>
-        /// <value>Extra data for some errors, usually null. For &#x60;VALIDATION_ERROR&#x60; it is the list of problems, each with &#x60;loc&#x60;, &#x60;msg&#x60; and &#x60;type&#x60;.</value>
+        /// <value>Extra data for some errors, usually null.</value>
         [JsonPropertyName("data")]
         public Object? Data { get { return this.DataOption.Value; } set { this.DataOption = new(value); } }
 

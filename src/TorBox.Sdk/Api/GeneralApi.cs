@@ -213,7 +213,7 @@ namespace TorBox.Sdk.Api
     /// <summary>
     /// The <see cref="IGetChangelogsJsonApiResponse"/>
     /// </summary>
-    public interface IGetChangelogsJsonApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.GetChangelogsJsonResponse?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
+    public interface IGetChangelogsJsonApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.GetChangelogsJsonResponse?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.HTTPValidationError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -255,7 +255,7 @@ namespace TorBox.Sdk.Api
     /// <summary>
     /// The <see cref="IGetChangelogsRssFeedApiResponse"/>
     /// </summary>
-    public interface IGetChangelogsRssFeedApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<string?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
+    public interface IGetChangelogsRssFeedApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<string?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.HTTPValidationError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -297,7 +297,7 @@ namespace TorBox.Sdk.Api
     /// <summary>
     /// The <see cref="IGetSpeedtestFilesApiResponse"/>
     /// </summary>
-    public interface IGetSpeedtestFilesApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.GetSpeedtestFilesResponse?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>
+    public interface IGetSpeedtestFilesApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.GetSpeedtestFilesResponse?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.HTTPValidationError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -322,12 +322,6 @@ namespace TorBox.Sdk.Api
         /// </summary>
         /// <returns></returns>
         bool IsTooManyRequests { get; }
-
-        /// <summary>
-        /// Returns true if the response is 500 InternalServerError
-        /// </summary>
-        /// <returns></returns>
-        bool IsInternalServerError { get; }
     }
 
     /// <summary>
@@ -363,7 +357,7 @@ namespace TorBox.Sdk.Api
     /// <summary>
     /// The <see cref="IGetUpStatusApiResponse"/>
     /// </summary>
-    public interface IGetUpStatusApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.GetUpStatusResponse?>, INotFound<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IBadGateway<string?>
+    public interface IGetUpStatusApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.GetUpStatusResponse?>, INotFound<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IBadGateway<string?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -382,12 +376,6 @@ namespace TorBox.Sdk.Api
         /// </summary>
         /// <returns></returns>
         bool IsTooManyRequests { get; }
-
-        /// <summary>
-        /// Returns true if the response is 500 InternalServerError
-        /// </summary>
-        /// <returns></returns>
-        bool IsInternalServerError { get; }
 
         /// <summary>
         /// Returns true if the response is 502 BadGateway
@@ -1246,32 +1234,32 @@ namespace TorBox.Sdk.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public TorBox.Sdk.Model.ApiError? UnprocessableContent()
+            public TorBox.Sdk.Model.HTTPValidationError? UnprocessableContent()
             {
                 bool suppressDefault = false;
-                TorBox.Sdk.Model.ApiError? result = null;
+                TorBox.Sdk.Model.HTTPValidationError? result = null;
                 OnUnprocessableContent(ref suppressDefault, ref result);
                 if (!suppressDefault)
                     result = DefaultUnprocessableContent();
                 return result;
             }
 
-            private TorBox.Sdk.Model.ApiError? DefaultUnprocessableContent()
+            private TorBox.Sdk.Model.HTTPValidationError? DefaultUnprocessableContent()
             {
                 // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
-            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.HTTPValidationError? result);
 
             /// <summary>
             /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.HTTPValidationError? result)
             {
                 result = null;
 
@@ -1752,32 +1740,32 @@ namespace TorBox.Sdk.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public TorBox.Sdk.Model.ApiError? UnprocessableContent()
+            public TorBox.Sdk.Model.HTTPValidationError? UnprocessableContent()
             {
                 bool suppressDefault = false;
-                TorBox.Sdk.Model.ApiError? result = null;
+                TorBox.Sdk.Model.HTTPValidationError? result = null;
                 OnUnprocessableContent(ref suppressDefault, ref result);
                 if (!suppressDefault)
                     result = DefaultUnprocessableContent();
                 return result;
             }
 
-            private TorBox.Sdk.Model.ApiError? DefaultUnprocessableContent()
+            private TorBox.Sdk.Model.HTTPValidationError? DefaultUnprocessableContent()
             {
                 // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
-            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.HTTPValidationError? result);
 
             /// <summary>
             /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.HTTPValidationError? result)
             {
                 result = null;
 
@@ -2287,32 +2275,32 @@ namespace TorBox.Sdk.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public TorBox.Sdk.Model.ApiError? UnprocessableContent()
+            public TorBox.Sdk.Model.HTTPValidationError? UnprocessableContent()
             {
                 bool suppressDefault = false;
-                TorBox.Sdk.Model.ApiError? result = null;
+                TorBox.Sdk.Model.HTTPValidationError? result = null;
                 OnUnprocessableContent(ref suppressDefault, ref result);
                 if (!suppressDefault)
                     result = DefaultUnprocessableContent();
                 return result;
             }
 
-            private TorBox.Sdk.Model.ApiError? DefaultUnprocessableContent()
+            private TorBox.Sdk.Model.HTTPValidationError? DefaultUnprocessableContent()
             {
                 // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
-            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.HTTPValidationError? result);
 
             /// <summary>
             /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.HTTPValidationError? result)
             {
                 result = null;
 
@@ -2372,56 +2360,6 @@ namespace TorBox.Sdk.Api
                 } catch (Exception e)
                 {
                     OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
-                }
-
-                return result != null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 500 InternalServerError
-            /// </summary>
-            /// <returns></returns>
-            public bool IsInternalServerError => 500 == (int)StatusCode;
-
-            /// <summary>
-            /// Deserializes the response if the response is 500 InternalServerError
-            /// </summary>
-            /// <returns></returns>
-            public TorBox.Sdk.Model.ApiError? InternalServerError()
-            {
-                bool suppressDefault = false;
-                TorBox.Sdk.Model.ApiError? result = null;
-                OnInternalServerError(ref suppressDefault, ref result);
-                if (!suppressDefault)
-                    result = DefaultInternalServerError();
-                return result;
-            }
-
-            private TorBox.Sdk.Model.ApiError? DefaultInternalServerError()
-            {
-                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
-                return IsInternalServerError
-                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
-                    : null;
-            }
-
-            partial void OnInternalServerError(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
-
-            /// <summary>
-            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
-            /// </summary>
-            /// <param name="result"></param>
-            /// <returns></returns>
-            public bool TryInternalServerError([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
-            {
-                result = null;
-
-                try
-                {
-                    result = InternalServerError();
-                } catch (Exception e)
-                {
-                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
                 }
 
                 return result != null;
@@ -3131,56 +3069,6 @@ namespace TorBox.Sdk.Api
                 } catch (Exception e)
                 {
                     OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
-                }
-
-                return result != null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 500 InternalServerError
-            /// </summary>
-            /// <returns></returns>
-            public bool IsInternalServerError => 500 == (int)StatusCode;
-
-            /// <summary>
-            /// Deserializes the response if the response is 500 InternalServerError
-            /// </summary>
-            /// <returns></returns>
-            public TorBox.Sdk.Model.ApiError? InternalServerError()
-            {
-                bool suppressDefault = false;
-                TorBox.Sdk.Model.ApiError? result = null;
-                OnInternalServerError(ref suppressDefault, ref result);
-                if (!suppressDefault)
-                    result = DefaultInternalServerError();
-                return result;
-            }
-
-            private TorBox.Sdk.Model.ApiError? DefaultInternalServerError()
-            {
-                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
-                return IsInternalServerError
-                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
-                    : null;
-            }
-
-            partial void OnInternalServerError(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
-
-            /// <summary>
-            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
-            /// </summary>
-            /// <param name="result"></param>
-            /// <returns></returns>
-            public bool TryInternalServerError([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
-            {
-                result = null;
-
-                try
-                {
-                    result = InternalServerError();
-                } catch (Exception e)
-                {
-                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
                 }
 
                 return result != null;
