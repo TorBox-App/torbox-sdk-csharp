@@ -259,7 +259,7 @@ namespace TorBox.Sdk.Api
         /// Get Usenet List
         /// </summary>
         /// <remarks>
-        /// ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of usenet downloads. With an &#x60;id&#x60;, it is that one usenet download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. The by id example shows as &#x60;null&#x60; every field of a usenet download that can be, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example &#x60;?download_state&#x3D;failed&amp;size&#x3D;gt:1073741824&#x60;. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching usenet downloads.  - Without filters, the list may return one more item than &#x60;limit&#x60; (&#x60;limit + 1&#x60;). With a filter set it returns at most &#x60;limit&#x60; usenet downloads.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a usenet download needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it. Common states are &#x60;downloading&#x60;, &#x60;queued&#x60;, &#x60;paused&#x60;, &#x60;fetching&#x60;, &#x60;extracting&#x60;, &#x60;verifying&#x60;, &#x60;repairing&#x60;, &#x60;processing&#x60;, &#x60;completed&#x60;, &#x60;cached&#x60;, &#x60;missing&#x60;, &#x60;expired&#x60;, &#x60;reported missing&#x60;, &#x60;failed&#x60;, &#x60;failed (encrypted)&#x60;, &#x60;failed (uploading)&#x60;, and other &#x60;failed (&lt;reason&gt;)&#x60; states.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60; and &#x60;size&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; accepts decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A usenet download with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - Torrent-only filters (&#x60;private&#x60;, &#x60;seed&#x60;, &#x60;has_magnet&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60;, &#x60;ratio&#x60;) do not apply here and are ignored.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of usenet downloads. With an &#x60;id&#x60;, it is that one usenet download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. The by id example shows as &#x60;null&#x60; every field of a usenet download that can be, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example &#x60;?download_state&#x3D;failed&amp;size&#x3D;gt:1073741824&#x60;. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching usenet downloads.  - Without filters, the list may return one more item than &#x60;limit&#x60; (&#x60;limit + 1&#x60;). With a filter set it returns at most &#x60;limit&#x60; usenet downloads.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a usenet download needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it. Common states are &#x60;downloading&#x60;, &#x60;queued&#x60;, &#x60;paused&#x60;, &#x60;fetching&#x60;, &#x60;extracting&#x60;, &#x60;verifying&#x60;, &#x60;repairing&#x60;, &#x60;processing&#x60;, &#x60;completed&#x60;, &#x60;cached&#x60;, &#x60;missing&#x60;, &#x60;expired&#x60;, &#x60;reported missing&#x60;, &#x60;failed&#x60;, &#x60;failed (encrypted)&#x60;, &#x60;failed (uploading)&#x60;, and other &#x60;failed (&lt;reason&gt;)&#x60; states.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60; and &#x60;size&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; accepts decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A usenet download with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - Torrent-only filters (&#x60;private&#x60;, &#x60;seed&#x60;, &#x60;has_magnet&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60;, &#x60;ratio&#x60;) do not apply here and are ignored.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">Determines the usenet download requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
@@ -286,7 +286,7 @@ namespace TorBox.Sdk.Api
         /// Get Usenet List
         /// </summary>
         /// <remarks>
-        /// ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of usenet downloads. With an &#x60;id&#x60;, it is that one usenet download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. The by id example shows as &#x60;null&#x60; every field of a usenet download that can be, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example &#x60;?download_state&#x3D;failed&amp;size&#x3D;gt:1073741824&#x60;. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching usenet downloads.  - Without filters, the list may return one more item than &#x60;limit&#x60; (&#x60;limit + 1&#x60;). With a filter set it returns at most &#x60;limit&#x60; usenet downloads.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a usenet download needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it. Common states are &#x60;downloading&#x60;, &#x60;queued&#x60;, &#x60;paused&#x60;, &#x60;fetching&#x60;, &#x60;extracting&#x60;, &#x60;verifying&#x60;, &#x60;repairing&#x60;, &#x60;processing&#x60;, &#x60;completed&#x60;, &#x60;cached&#x60;, &#x60;missing&#x60;, &#x60;expired&#x60;, &#x60;reported missing&#x60;, &#x60;failed&#x60;, &#x60;failed (encrypted)&#x60;, &#x60;failed (uploading)&#x60;, and other &#x60;failed (&lt;reason&gt;)&#x60; states.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60; and &#x60;size&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; accepts decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A usenet download with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - Torrent-only filters (&#x60;private&#x60;, &#x60;seed&#x60;, &#x60;has_magnet&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60;, &#x60;ratio&#x60;) do not apply here and are ignored.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of usenet downloads. With an &#x60;id&#x60;, it is that one usenet download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. The by id example shows as &#x60;null&#x60; every field of a usenet download that can be, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example &#x60;?download_state&#x3D;failed&amp;size&#x3D;gt:1073741824&#x60;. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching usenet downloads.  - Without filters, the list may return one more item than &#x60;limit&#x60; (&#x60;limit + 1&#x60;). With a filter set it returns at most &#x60;limit&#x60; usenet downloads.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a usenet download needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it. Common states are &#x60;downloading&#x60;, &#x60;queued&#x60;, &#x60;paused&#x60;, &#x60;fetching&#x60;, &#x60;extracting&#x60;, &#x60;verifying&#x60;, &#x60;repairing&#x60;, &#x60;processing&#x60;, &#x60;completed&#x60;, &#x60;cached&#x60;, &#x60;missing&#x60;, &#x60;expired&#x60;, &#x60;reported missing&#x60;, &#x60;failed&#x60;, &#x60;failed (encrypted)&#x60;, &#x60;failed (uploading)&#x60;, and other &#x60;failed (&lt;reason&gt;)&#x60; states.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60; and &#x60;size&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; accepts decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A usenet download with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - Torrent-only filters (&#x60;private&#x60;, &#x60;seed&#x60;, &#x60;has_magnet&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60;, &#x60;ratio&#x60;) do not apply here and are ignored.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </remarks>
         /// <param name="id">Determines the usenet download requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
         /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)</param>
@@ -434,7 +434,7 @@ namespace TorBox.Sdk.Api
     /// <summary>
     /// The <see cref="IAsyncCreateUsenetDownloadApiResponse"/>
     /// </summary>
-    public interface IAsyncCreateUsenetDownloadApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.AsyncCreateUsenetDownloadResponse?>, IBadRequest<TorBox.Sdk.Model.ApiError?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.HTTPValidationError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
+    public interface IAsyncCreateUsenetDownloadApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.AsyncCreateUsenetDownloadResponse?>, IBadRequest<TorBox.Sdk.Model.ApiError?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -494,7 +494,7 @@ namespace TorBox.Sdk.Api
     /// <summary>
     /// The <see cref="IControlUsenetDownloadApiResponse"/>
     /// </summary>
-    public interface IControlUsenetDownloadApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.ControlUsenetDownloadResponse?>, IBadRequest<TorBox.Sdk.Model.ApiError?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.HTTPValidationError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
+    public interface IControlUsenetDownloadApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.ControlUsenetDownloadResponse?>, IBadRequest<TorBox.Sdk.Model.ApiError?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -554,7 +554,7 @@ namespace TorBox.Sdk.Api
     /// <summary>
     /// The <see cref="ICreateUsenetDownloadApiResponse"/>
     /// </summary>
-    public interface ICreateUsenetDownloadApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.CreateUsenetDownloadResponse?>, IBadRequest<TorBox.Sdk.Model.ApiError?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.HTTPValidationError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
+    public interface ICreateUsenetDownloadApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.CreateUsenetDownloadResponse?>, IBadRequest<TorBox.Sdk.Model.ApiError?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -614,7 +614,7 @@ namespace TorBox.Sdk.Api
     /// <summary>
     /// The <see cref="IEditUsenetItemApiResponse"/>
     /// </summary>
-    public interface IEditUsenetItemApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.EditUsenetItemResponse?>, IBadRequest<TorBox.Sdk.Model.ApiError?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IConflict<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.HTTPValidationError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
+    public interface IEditUsenetItemApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.EditUsenetItemResponse?>, IBadRequest<TorBox.Sdk.Model.ApiError?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IConflict<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -728,7 +728,7 @@ namespace TorBox.Sdk.Api
     /// <summary>
     /// The <see cref="IGetNewsServerConnectionInformationApiResponse"/>
     /// </summary>
-    public interface IGetNewsServerConnectionInformationApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.GetNewsServerConnectionInformationResponse?>, INotFound<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>
+    public interface IGetNewsServerConnectionInformationApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.GetNewsServerConnectionInformationResponse?>, INotFound<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -747,12 +747,18 @@ namespace TorBox.Sdk.Api
         /// </summary>
         /// <returns></returns>
         bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
     }
 
     /// <summary>
     /// The <see cref="IGetUsenetCachedAvailabilityApiResponse"/>
     /// </summary>
-    public interface IGetUsenetCachedAvailabilityApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.GetUsenetCachedAvailabilityResponse?>, IBadRequest<TorBox.Sdk.Model.ApiError?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.HTTPValidationError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
+    public interface IGetUsenetCachedAvailabilityApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.GetUsenetCachedAvailabilityResponse?>, IBadRequest<TorBox.Sdk.Model.ApiError?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -812,7 +818,7 @@ namespace TorBox.Sdk.Api
     /// <summary>
     /// The <see cref="IGetUsenetCachedAvailabilityBatchApiResponse"/>
     /// </summary>
-    public interface IGetUsenetCachedAvailabilityBatchApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.GetUsenetCachedAvailabilityBatchResponse?>, IBadRequest<TorBox.Sdk.Model.ApiError?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.HTTPValidationError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
+    public interface IGetUsenetCachedAvailabilityBatchApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.GetUsenetCachedAvailabilityBatchResponse?>, IBadRequest<TorBox.Sdk.Model.ApiError?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -872,7 +878,7 @@ namespace TorBox.Sdk.Api
     /// <summary>
     /// The <see cref="IGetUsenetListApiResponse"/>
     /// </summary>
-    public interface IGetUsenetListApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.GetUsenetListResponse?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.HTTPValidationError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
+    public interface IGetUsenetListApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.GetUsenetListResponse?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -926,7 +932,7 @@ namespace TorBox.Sdk.Api
     /// <summary>
     /// The <see cref="IRequestUsenetDownloadLinkApiResponse"/>
     /// </summary>
-    public interface IRequestUsenetDownloadLinkApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.RequestUsenetDownloadLinkResponse?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.HTTPValidationError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
+    public interface IRequestUsenetDownloadLinkApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.RequestUsenetDownloadLinkResponse?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -980,7 +986,7 @@ namespace TorBox.Sdk.Api
     /// <summary>
     /// The <see cref="IRequestUsenetDownloadLinksGetApiResponse"/>
     /// </summary>
-    public interface IRequestUsenetDownloadLinksGetApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.RequestUsenetDownloadLinksGetResponse?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.HTTPValidationError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>
+    public interface IRequestUsenetDownloadLinksGetApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.RequestUsenetDownloadLinksGetResponse?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -1022,7 +1028,7 @@ namespace TorBox.Sdk.Api
     /// <summary>
     /// The <see cref="IRequestUsenetDownloadLinksPostApiResponse"/>
     /// </summary>
-    public interface IRequestUsenetDownloadLinksPostApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.RequestUsenetDownloadLinksPostResponse?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.HTTPValidationError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>
+    public interface IRequestUsenetDownloadLinksPostApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.RequestUsenetDownloadLinksPostResponse?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -1939,32 +1945,32 @@ namespace TorBox.Sdk.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public TorBox.Sdk.Model.HTTPValidationError? UnprocessableContent()
+            public TorBox.Sdk.Model.ApiError? UnprocessableContent()
             {
                 bool suppressDefault = false;
-                TorBox.Sdk.Model.HTTPValidationError? result = null;
+                TorBox.Sdk.Model.ApiError? result = null;
                 OnUnprocessableContent(ref suppressDefault, ref result);
                 if (!suppressDefault)
                     result = DefaultUnprocessableContent();
                 return result;
             }
 
-            private TorBox.Sdk.Model.HTTPValidationError? DefaultUnprocessableContent()
+            private TorBox.Sdk.Model.ApiError? DefaultUnprocessableContent()
             {
                 // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
-            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.HTTPValidationError? result);
+            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
 
             /// <summary>
             /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.HTTPValidationError? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
             {
                 result = null;
 
@@ -2615,32 +2621,32 @@ namespace TorBox.Sdk.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public TorBox.Sdk.Model.HTTPValidationError? UnprocessableContent()
+            public TorBox.Sdk.Model.ApiError? UnprocessableContent()
             {
                 bool suppressDefault = false;
-                TorBox.Sdk.Model.HTTPValidationError? result = null;
+                TorBox.Sdk.Model.ApiError? result = null;
                 OnUnprocessableContent(ref suppressDefault, ref result);
                 if (!suppressDefault)
                     result = DefaultUnprocessableContent();
                 return result;
             }
 
-            private TorBox.Sdk.Model.HTTPValidationError? DefaultUnprocessableContent()
+            private TorBox.Sdk.Model.ApiError? DefaultUnprocessableContent()
             {
                 // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
-            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.HTTPValidationError? result);
+            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
 
             /// <summary>
             /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.HTTPValidationError? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
             {
                 result = null;
 
@@ -3339,32 +3345,32 @@ namespace TorBox.Sdk.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public TorBox.Sdk.Model.HTTPValidationError? UnprocessableContent()
+            public TorBox.Sdk.Model.ApiError? UnprocessableContent()
             {
                 bool suppressDefault = false;
-                TorBox.Sdk.Model.HTTPValidationError? result = null;
+                TorBox.Sdk.Model.ApiError? result = null;
                 OnUnprocessableContent(ref suppressDefault, ref result);
                 if (!suppressDefault)
                     result = DefaultUnprocessableContent();
                 return result;
             }
 
-            private TorBox.Sdk.Model.HTTPValidationError? DefaultUnprocessableContent()
+            private TorBox.Sdk.Model.ApiError? DefaultUnprocessableContent()
             {
                 // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
-            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.HTTPValidationError? result);
+            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
 
             /// <summary>
             /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.HTTPValidationError? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
             {
                 result = null;
 
@@ -4065,32 +4071,32 @@ namespace TorBox.Sdk.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public TorBox.Sdk.Model.HTTPValidationError? UnprocessableContent()
+            public TorBox.Sdk.Model.ApiError? UnprocessableContent()
             {
                 bool suppressDefault = false;
-                TorBox.Sdk.Model.HTTPValidationError? result = null;
+                TorBox.Sdk.Model.ApiError? result = null;
                 OnUnprocessableContent(ref suppressDefault, ref result);
                 if (!suppressDefault)
                     result = DefaultUnprocessableContent();
                 return result;
             }
 
-            private TorBox.Sdk.Model.HTTPValidationError? DefaultUnprocessableContent()
+            private TorBox.Sdk.Model.ApiError? DefaultUnprocessableContent()
             {
                 // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
-            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.HTTPValidationError? result);
+            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
 
             /// <summary>
             /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.HTTPValidationError? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
             {
                 result = null;
 
@@ -5124,6 +5130,56 @@ namespace TorBox.Sdk.Api
                 return result != null;
             }
 
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? InternalServerError()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnInternalServerError(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultInternalServerError();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultInternalServerError()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnInternalServerError(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
             private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
             {
                 bool suppressDefaultLog = false;
@@ -5652,32 +5708,32 @@ namespace TorBox.Sdk.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public TorBox.Sdk.Model.HTTPValidationError? UnprocessableContent()
+            public TorBox.Sdk.Model.ApiError? UnprocessableContent()
             {
                 bool suppressDefault = false;
-                TorBox.Sdk.Model.HTTPValidationError? result = null;
+                TorBox.Sdk.Model.ApiError? result = null;
                 OnUnprocessableContent(ref suppressDefault, ref result);
                 if (!suppressDefault)
                     result = DefaultUnprocessableContent();
                 return result;
             }
 
-            private TorBox.Sdk.Model.HTTPValidationError? DefaultUnprocessableContent()
+            private TorBox.Sdk.Model.ApiError? DefaultUnprocessableContent()
             {
                 // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
-            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.HTTPValidationError? result);
+            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
 
             /// <summary>
             /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.HTTPValidationError? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
             {
                 result = null;
 
@@ -6370,32 +6426,32 @@ namespace TorBox.Sdk.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public TorBox.Sdk.Model.HTTPValidationError? UnprocessableContent()
+            public TorBox.Sdk.Model.ApiError? UnprocessableContent()
             {
                 bool suppressDefault = false;
-                TorBox.Sdk.Model.HTTPValidationError? result = null;
+                TorBox.Sdk.Model.ApiError? result = null;
                 OnUnprocessableContent(ref suppressDefault, ref result);
                 if (!suppressDefault)
                     result = DefaultUnprocessableContent();
                 return result;
             }
 
-            private TorBox.Sdk.Model.HTTPValidationError? DefaultUnprocessableContent()
+            private TorBox.Sdk.Model.ApiError? DefaultUnprocessableContent()
             {
                 // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
-            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.HTTPValidationError? result);
+            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
 
             /// <summary>
             /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.HTTPValidationError? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
             {
                 result = null;
 
@@ -6715,7 +6771,7 @@ namespace TorBox.Sdk.Api
         partial void OnErrorGetUsenetList(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active, Option<bool> cached, Option<bool> airlocked, Option<bool> hasTags, Option<List<string>> tag, Option<string> tagMatch, Option<List<string>> downloadState, Option<List<string>> progress, Option<List<string>> downloadSpeed, Option<List<string>> eta, Option<List<string>> size);
 
         /// <summary>
-        /// Get Usenet List ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of usenet downloads. With an &#x60;id&#x60;, it is that one usenet download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. The by id example shows as &#x60;null&#x60; every field of a usenet download that can be, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example &#x60;?download_state&#x3D;failed&amp;size&#x3D;gt:1073741824&#x60;. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching usenet downloads.  - Without filters, the list may return one more item than &#x60;limit&#x60; (&#x60;limit + 1&#x60;). With a filter set it returns at most &#x60;limit&#x60; usenet downloads.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a usenet download needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it. Common states are &#x60;downloading&#x60;, &#x60;queued&#x60;, &#x60;paused&#x60;, &#x60;fetching&#x60;, &#x60;extracting&#x60;, &#x60;verifying&#x60;, &#x60;repairing&#x60;, &#x60;processing&#x60;, &#x60;completed&#x60;, &#x60;cached&#x60;, &#x60;missing&#x60;, &#x60;expired&#x60;, &#x60;reported missing&#x60;, &#x60;failed&#x60;, &#x60;failed (encrypted)&#x60;, &#x60;failed (uploading)&#x60;, and other &#x60;failed (&lt;reason&gt;)&#x60; states.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60; and &#x60;size&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; accepts decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A usenet download with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - Torrent-only filters (&#x60;private&#x60;, &#x60;seed&#x60;, &#x60;has_magnet&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60;, &#x60;ratio&#x60;) do not apply here and are ignored.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// Get Usenet List ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of usenet downloads. With an &#x60;id&#x60;, it is that one usenet download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. The by id example shows as &#x60;null&#x60; every field of a usenet download that can be, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example &#x60;?download_state&#x3D;failed&amp;size&#x3D;gt:1073741824&#x60;. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching usenet downloads.  - Without filters, the list may return one more item than &#x60;limit&#x60; (&#x60;limit + 1&#x60;). With a filter set it returns at most &#x60;limit&#x60; usenet downloads.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a usenet download needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it. Common states are &#x60;downloading&#x60;, &#x60;queued&#x60;, &#x60;paused&#x60;, &#x60;fetching&#x60;, &#x60;extracting&#x60;, &#x60;verifying&#x60;, &#x60;repairing&#x60;, &#x60;processing&#x60;, &#x60;completed&#x60;, &#x60;cached&#x60;, &#x60;missing&#x60;, &#x60;expired&#x60;, &#x60;reported missing&#x60;, &#x60;failed&#x60;, &#x60;failed (encrypted)&#x60;, &#x60;failed (uploading)&#x60;, and other &#x60;failed (&lt;reason&gt;)&#x60; states.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60; and &#x60;size&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; accepts decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A usenet download with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - Torrent-only filters (&#x60;private&#x60;, &#x60;seed&#x60;, &#x60;has_magnet&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60;, &#x60;ratio&#x60;) do not apply here and are ignored.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </summary>
         /// <param name="id">Determines the usenet download requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
         /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)</param>
@@ -6748,7 +6804,7 @@ namespace TorBox.Sdk.Api
         }
 
         /// <summary>
-        /// Get Usenet List ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of usenet downloads. With an &#x60;id&#x60;, it is that one usenet download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. The by id example shows as &#x60;null&#x60; every field of a usenet download that can be, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example &#x60;?download_state&#x3D;failed&amp;size&#x3D;gt:1073741824&#x60;. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching usenet downloads.  - Without filters, the list may return one more item than &#x60;limit&#x60; (&#x60;limit + 1&#x60;). With a filter set it returns at most &#x60;limit&#x60; usenet downloads.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a usenet download needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it. Common states are &#x60;downloading&#x60;, &#x60;queued&#x60;, &#x60;paused&#x60;, &#x60;fetching&#x60;, &#x60;extracting&#x60;, &#x60;verifying&#x60;, &#x60;repairing&#x60;, &#x60;processing&#x60;, &#x60;completed&#x60;, &#x60;cached&#x60;, &#x60;missing&#x60;, &#x60;expired&#x60;, &#x60;reported missing&#x60;, &#x60;failed&#x60;, &#x60;failed (encrypted)&#x60;, &#x60;failed (uploading)&#x60;, and other &#x60;failed (&lt;reason&gt;)&#x60; states.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60; and &#x60;size&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; accepts decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A usenet download with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - Torrent-only filters (&#x60;private&#x60;, &#x60;seed&#x60;, &#x60;has_magnet&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60;, &#x60;ratio&#x60;) do not apply here and are ignored.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// Get Usenet List ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of usenet downloads. With an &#x60;id&#x60;, it is that one usenet download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. The by id example shows as &#x60;null&#x60; every field of a usenet download that can be, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example &#x60;?download_state&#x3D;failed&amp;size&#x3D;gt:1073741824&#x60;. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching usenet downloads.  - Without filters, the list may return one more item than &#x60;limit&#x60; (&#x60;limit + 1&#x60;). With a filter set it returns at most &#x60;limit&#x60; usenet downloads.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a usenet download needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it. Common states are &#x60;downloading&#x60;, &#x60;queued&#x60;, &#x60;paused&#x60;, &#x60;fetching&#x60;, &#x60;extracting&#x60;, &#x60;verifying&#x60;, &#x60;repairing&#x60;, &#x60;processing&#x60;, &#x60;completed&#x60;, &#x60;cached&#x60;, &#x60;missing&#x60;, &#x60;expired&#x60;, &#x60;reported missing&#x60;, &#x60;failed&#x60;, &#x60;failed (encrypted)&#x60;, &#x60;failed (uploading)&#x60;, and other &#x60;failed (&lt;reason&gt;)&#x60; states.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60; and &#x60;size&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; accepts decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A usenet download with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - Torrent-only filters (&#x60;private&#x60;, &#x60;seed&#x60;, &#x60;has_magnet&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60;, &#x60;ratio&#x60;) do not apply here and are ignored.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">Determines the usenet download requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
@@ -7149,32 +7205,32 @@ namespace TorBox.Sdk.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public TorBox.Sdk.Model.HTTPValidationError? UnprocessableContent()
+            public TorBox.Sdk.Model.ApiError? UnprocessableContent()
             {
                 bool suppressDefault = false;
-                TorBox.Sdk.Model.HTTPValidationError? result = null;
+                TorBox.Sdk.Model.ApiError? result = null;
                 OnUnprocessableContent(ref suppressDefault, ref result);
                 if (!suppressDefault)
                     result = DefaultUnprocessableContent();
                 return result;
             }
 
-            private TorBox.Sdk.Model.HTTPValidationError? DefaultUnprocessableContent()
+            private TorBox.Sdk.Model.ApiError? DefaultUnprocessableContent()
             {
                 // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
-            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.HTTPValidationError? result);
+            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
 
             /// <summary>
             /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.HTTPValidationError? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
             {
                 result = null;
 
@@ -7813,32 +7869,32 @@ namespace TorBox.Sdk.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public TorBox.Sdk.Model.HTTPValidationError? UnprocessableContent()
+            public TorBox.Sdk.Model.ApiError? UnprocessableContent()
             {
                 bool suppressDefault = false;
-                TorBox.Sdk.Model.HTTPValidationError? result = null;
+                TorBox.Sdk.Model.ApiError? result = null;
                 OnUnprocessableContent(ref suppressDefault, ref result);
                 if (!suppressDefault)
                     result = DefaultUnprocessableContent();
                 return result;
             }
 
-            private TorBox.Sdk.Model.HTTPValidationError? DefaultUnprocessableContent()
+            private TorBox.Sdk.Model.ApiError? DefaultUnprocessableContent()
             {
                 // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
-            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.HTTPValidationError? result);
+            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
 
             /// <summary>
             /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.HTTPValidationError? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
             {
                 result = null;
 
@@ -8439,32 +8495,32 @@ namespace TorBox.Sdk.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public TorBox.Sdk.Model.HTTPValidationError? UnprocessableContent()
+            public TorBox.Sdk.Model.ApiError? UnprocessableContent()
             {
                 bool suppressDefault = false;
-                TorBox.Sdk.Model.HTTPValidationError? result = null;
+                TorBox.Sdk.Model.ApiError? result = null;
                 OnUnprocessableContent(ref suppressDefault, ref result);
                 if (!suppressDefault)
                     result = DefaultUnprocessableContent();
                 return result;
             }
 
-            private TorBox.Sdk.Model.HTTPValidationError? DefaultUnprocessableContent()
+            private TorBox.Sdk.Model.ApiError? DefaultUnprocessableContent()
             {
                 // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
-            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.HTTPValidationError? result);
+            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
 
             /// <summary>
             /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.HTTPValidationError? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
             {
                 result = null;
 
@@ -9015,32 +9071,32 @@ namespace TorBox.Sdk.Api
             /// Deserializes the response if the response is 422 UnprocessableContent
             /// </summary>
             /// <returns></returns>
-            public TorBox.Sdk.Model.HTTPValidationError? UnprocessableContent()
+            public TorBox.Sdk.Model.ApiError? UnprocessableContent()
             {
                 bool suppressDefault = false;
-                TorBox.Sdk.Model.HTTPValidationError? result = null;
+                TorBox.Sdk.Model.ApiError? result = null;
                 OnUnprocessableContent(ref suppressDefault, ref result);
                 if (!suppressDefault)
                     result = DefaultUnprocessableContent();
                 return result;
             }
 
-            private TorBox.Sdk.Model.HTTPValidationError? DefaultUnprocessableContent()
+            private TorBox.Sdk.Model.ApiError? DefaultUnprocessableContent()
             {
                 // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
                 return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
-            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.HTTPValidationError? result);
+            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
 
             /// <summary>
             /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.HTTPValidationError? result)
+            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
             {
                 result = null;
 

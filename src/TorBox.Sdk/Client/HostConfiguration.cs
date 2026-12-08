@@ -184,7 +184,6 @@ namespace TorBox.Sdk.Client
             _jsonOptions.Converters.Add(new GetWebDownloadCachedAvailabilityResponseJsonConverter());
             _jsonOptions.Converters.Add(new GetWebDownloadListResponseJsonConverter());
             _jsonOptions.Converters.Add(new GetWebDownloadListResponseDataInnerJsonConverter());
-            _jsonOptions.Converters.Add(new HTTPValidationErrorJsonConverter());
             _jsonOptions.Converters.Add(new LinkDiscordRolesResponseJsonConverter());
             _jsonOptions.Converters.Add(new LinkedRolesDataJsonConverter());
             _jsonOptions.Converters.Add(new ListAssistantConversationsResponseJsonConverter());
@@ -231,7 +230,6 @@ namespace TorBox.Sdk.Client
             _jsonOptions.Converters.Add(new UploadToGoogleDriveResponseDataJsonConverter());
             _jsonOptions.Converters.Add(new UploadToOnedriveResponseJsonConverter());
             _jsonOptions.Converters.Add(new UploadToPixeldrainResponseJsonConverter());
-            _jsonOptions.Converters.Add(new ValidationErrorJsonConverter());
             JsonSerializerOptionsProvider jsonSerializerOptionsProvider = new(_jsonOptions);
             _services.AddSingleton(jsonSerializerOptionsProvider);
             _services.AddSingleton<IApiFactory, ApiFactory>();
