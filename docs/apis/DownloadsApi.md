@@ -5,6 +5,7 @@ All URIs are relative to *https://api.torbox.app*
 | Method | HTTP request | Description |
 |--------|--------------|-------------|
 | [**GetDownloadList**](DownloadsApi.md#getdownloadlist) | **GET** /v1/api/downloads/mylist | Get Download List |
+| [**ReportDownload**](DownloadsApi.md#reportdownload) | **POST** /v1/api/downloads/report | Report Download |
 | [**SearchDownloads**](DownloadsApi.md#searchdownloads) | **GET** /v1/api/downloads/search | Search Downloads |
 
 <a id="getdownloadlist"></a>
@@ -61,6 +62,50 @@ Get Download List
 | **401** | Unauthorized |  -  |
 | **403** | Forbidden |  -  |
 | **404** | Not Found |  -  |
+| **422** | Validation Error |  -  |
+| **429** | Too Many Requests |  -  |
+| **500** | Internal Server Error |  -  |
+| **503** | Service Unavailable |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="reportdownload"></a>
+# **ReportDownload**
+> ReportDownloadResponse ReportDownload (DownloadReportQuery downloadReportQuery)
+
+Report Download
+
+### Overview  Reports one of the user's downloads to the TorBox Safety team, for example because it contains malware, is missing files or does not work. The download is named by its `id` and `type`, and must belong to the user: an ID that does not exist, or that belongs to another user, returns a 404 `ITEM_NOT_FOUND`.  A user can have one open report per download. While an earlier report of the same download by the same user is still pending, another report returns a 409 `DUPLICATE_ITEM` and nothing is saved, whatever its reason. Once the TorBox Safety team has approved or rejected that report, the download can be reported again.  ### Reasons  `reason` must be one of:  - `not_working`  - `malware`  - `copyright`  - `slow_download`  - `illicit_content`  - `missing_files`  `reason` and `type` ignore case. Any other value, or a `comment` longer than 500 characters, returns a 422 `VALIDATION_ERROR`, with each problem in `data`.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **downloadReportQuery** | [**DownloadReportQuery**](DownloadReportQuery.md) |  |  |
+
+### Return type
+
+[**ReportDownloadResponse**](ReportDownloadResponse.md)
+
+### Authorization
+
+[ApiKey](../README.md#ApiKey)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Successful Response |  -  |
+| **401** | Unauthorized |  -  |
+| **403** | Forbidden |  -  |
+| **404** | Not Found |  -  |
+| **409** | Conflict |  -  |
 | **422** | Validation Error |  -  |
 | **429** | Too Many Requests |  -  |
 | **500** | Internal Server Error |  -  |

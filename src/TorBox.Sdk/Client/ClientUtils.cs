@@ -113,6 +113,10 @@ namespace TorBox.Sdk.Client
                 return boolean
                     ? "true"
                     : "false";
+            if (obj is DownloadReportReason downloadReportReason)
+                return DownloadReportReasonValueConverter.ToJsonValue(downloadReportReason);
+            if (obj is DownloadReportType downloadReportType)
+                return DownloadReportTypeValueConverter.ToJsonValue(downloadReportType);
             if (obj is ICollection collection)
             {
                 List<string?> entries = new();

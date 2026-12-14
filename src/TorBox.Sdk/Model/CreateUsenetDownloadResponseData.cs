@@ -37,12 +37,14 @@ namespace TorBox.Sdk.Model
         /// <param name="hash">hash</param>
         /// <param name="usenetdownloadId">usenetdownloadId</param>
         /// <param name="authId">authId</param>
+        /// <param name="details">details</param>
         [JsonConstructor]
-        public CreateUsenetDownloadResponseData(Option<string?> hash = default, Option<long?> usenetdownloadId = default, Option<string?> authId = default)
+        public CreateUsenetDownloadResponseData(Option<string?> hash = default, Option<long?> usenetdownloadId = default, Option<string?> authId = default, Option<CreateUsenetDownloadResponseDataDetails?> details = default)
         {
             HashOption = hash;
             UsenetdownloadIdOption = usenetdownloadId;
             AuthIdOption = authId;
+            DetailsOption = details;
             OnCreated();
         }
 
@@ -88,6 +90,19 @@ namespace TorBox.Sdk.Model
         public string? AuthId { get { return this.AuthIdOption.Value; } set { this.AuthIdOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of Details
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<CreateUsenetDownloadResponseDataDetails?> DetailsOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets Details
+        /// </summary>
+        [JsonPropertyName("details")]
+        public CreateUsenetDownloadResponseDataDetails? Details { get { return this.DetailsOption.Value; } set { this.DetailsOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets additional properties
         /// </summary>
         [JsonExtensionData]
@@ -104,6 +119,7 @@ namespace TorBox.Sdk.Model
             sb.Append("  Hash: ").Append(Hash).Append("\n");
             sb.Append("  UsenetdownloadId: ").Append(UsenetdownloadId).Append("\n");
             sb.Append("  AuthId: ").Append(AuthId).Append("\n");
+            sb.Append("  Details: ").Append(Details).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -155,6 +171,7 @@ namespace TorBox.Sdk.Model
             Option<string?> hash = default;
             Option<long?> usenetdownloadId = default;
             Option<string?> authId = default;
+            Option<CreateUsenetDownloadResponseDataDetails?> details = default;
 
             while (utf8JsonReader.Read())
             {
@@ -180,6 +197,9 @@ namespace TorBox.Sdk.Model
                         case "auth_id":
                             authId = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
+                        case "details":
+                            details = new Option<CreateUsenetDownloadResponseDataDetails?>(JsonSerializer.Deserialize<CreateUsenetDownloadResponseDataDetails>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
                         default:
                             break;
                     }
@@ -195,7 +215,10 @@ namespace TorBox.Sdk.Model
             if (authId.IsSet && authId.Value == null)
                 throw new JsonException("Property is not nullable for class CreateUsenetDownloadResponseData: auth_id.");
 
-            return new CreateUsenetDownloadResponseData(hash, usenetdownloadId, authId);
+            if (details.IsSet && details.Value == null)
+                throw new JsonException("Property is not nullable for class CreateUsenetDownloadResponseData: details.");
+
+            return new CreateUsenetDownloadResponseData(hash, usenetdownloadId, authId, details);
         }
 
         /// <summary>
@@ -229,6 +252,9 @@ namespace TorBox.Sdk.Model
             if (createUsenetDownloadResponseData.AuthIdOption.IsSet && createUsenetDownloadResponseData.AuthId == null)
                 throw new JsonException("Cannot write null property CreateUsenetDownloadResponseData.AuthId to non-nullable JSON property 'auth_id'.");
 
+            if (createUsenetDownloadResponseData.DetailsOption.IsSet && createUsenetDownloadResponseData.Details == null)
+                throw new JsonException("Cannot write null property CreateUsenetDownloadResponseData.Details to non-nullable JSON property 'details'.");
+
             if (createUsenetDownloadResponseData.HashOption.IsSet)
                 writer.WriteString("hash", createUsenetDownloadResponseData.Hash);
 
@@ -237,6 +263,12 @@ namespace TorBox.Sdk.Model
 
             if (createUsenetDownloadResponseData.AuthIdOption.IsSet)
                 writer.WriteString("auth_id", createUsenetDownloadResponseData.AuthId);
+
+            if (createUsenetDownloadResponseData.DetailsOption.IsSet)
+            {
+                writer.WritePropertyName("details");
+                JsonSerializer.Serialize(writer, createUsenetDownloadResponseData.Details, jsonSerializerOptions);
+            }
         }
     }
 }

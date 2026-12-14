@@ -37,14 +37,16 @@ namespace TorBox.Sdk.Model
         /// <param name="hash">hash</param>
         /// <param name="torrentId">torrentId</param>
         /// <param name="authId">authId</param>
+        /// <param name="details">details</param>
         /// <param name="name">name</param>
         /// <param name="queuedId">queuedId</param>
         [JsonConstructor]
-        public CreateTorrentResponseData(Option<string?> hash = default, Option<long?> torrentId = default, Option<string?> authId = default, Option<string?> name = default, Option<long?> queuedId = default)
+        public CreateTorrentResponseData(Option<string?> hash = default, Option<long?> torrentId = default, Option<string?> authId = default, Option<CreateTorrentResponseDataDetails?> details = default, Option<string?> name = default, Option<long?> queuedId = default)
         {
             HashOption = hash;
             TorrentIdOption = torrentId;
             AuthIdOption = authId;
+            DetailsOption = details;
             NameOption = name;
             QueuedIdOption = queuedId;
             OnCreated();
@@ -92,6 +94,19 @@ namespace TorBox.Sdk.Model
         public string? AuthId { get { return this.AuthIdOption.Value; } set { this.AuthIdOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of Details
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<CreateTorrentResponseDataDetails?> DetailsOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets Details
+        /// </summary>
+        [JsonPropertyName("details")]
+        public CreateTorrentResponseDataDetails? Details { get { return this.DetailsOption.Value; } set { this.DetailsOption = new(value); } }
+
+        /// <summary>
         /// Used to track the state of Name
         /// </summary>
         [JsonIgnore]
@@ -134,6 +149,7 @@ namespace TorBox.Sdk.Model
             sb.Append("  Hash: ").Append(Hash).Append("\n");
             sb.Append("  TorrentId: ").Append(TorrentId).Append("\n");
             sb.Append("  AuthId: ").Append(AuthId).Append("\n");
+            sb.Append("  Details: ").Append(Details).Append("\n");
             sb.Append("  Name: ").Append(Name).Append("\n");
             sb.Append("  QueuedId: ").Append(QueuedId).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
@@ -187,6 +203,7 @@ namespace TorBox.Sdk.Model
             Option<string?> hash = default;
             Option<long?> torrentId = default;
             Option<string?> authId = default;
+            Option<CreateTorrentResponseDataDetails?> details = default;
             Option<string?> name = default;
             Option<long?> queuedId = default;
 
@@ -214,6 +231,9 @@ namespace TorBox.Sdk.Model
                         case "auth_id":
                             authId = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
+                        case "details":
+                            details = new Option<CreateTorrentResponseDataDetails?>(JsonSerializer.Deserialize<CreateTorrentResponseDataDetails>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
                         case "name":
                             name = new Option<string?>(utf8JsonReader.GetString()!);
                             break;
@@ -235,13 +255,16 @@ namespace TorBox.Sdk.Model
             if (authId.IsSet && authId.Value == null)
                 throw new JsonException("Property is not nullable for class CreateTorrentResponseData: auth_id.");
 
+            if (details.IsSet && details.Value == null)
+                throw new JsonException("Property is not nullable for class CreateTorrentResponseData: details.");
+
             if (name.IsSet && name.Value == null)
                 throw new JsonException("Property is not nullable for class CreateTorrentResponseData: name.");
 
             if (queuedId.IsSet && queuedId.Value == null)
                 throw new JsonException("Property is not nullable for class CreateTorrentResponseData: queued_id.");
 
-            return new CreateTorrentResponseData(hash, torrentId, authId, name, queuedId);
+            return new CreateTorrentResponseData(hash, torrentId, authId, details, name, queuedId);
         }
 
         /// <summary>
@@ -275,6 +298,9 @@ namespace TorBox.Sdk.Model
             if (createTorrentResponseData.AuthIdOption.IsSet && createTorrentResponseData.AuthId == null)
                 throw new JsonException("Cannot write null property CreateTorrentResponseData.AuthId to non-nullable JSON property 'auth_id'.");
 
+            if (createTorrentResponseData.DetailsOption.IsSet && createTorrentResponseData.Details == null)
+                throw new JsonException("Cannot write null property CreateTorrentResponseData.Details to non-nullable JSON property 'details'.");
+
             if (createTorrentResponseData.NameOption.IsSet && createTorrentResponseData.Name == null)
                 throw new JsonException("Cannot write null property CreateTorrentResponseData.Name to non-nullable JSON property 'name'.");
 
@@ -290,6 +316,11 @@ namespace TorBox.Sdk.Model
             if (createTorrentResponseData.AuthIdOption.IsSet)
                 writer.WriteString("auth_id", createTorrentResponseData.AuthId);
 
+            if (createTorrentResponseData.DetailsOption.IsSet)
+            {
+                writer.WritePropertyName("details");
+                JsonSerializer.Serialize(writer, createTorrentResponseData.Details, jsonSerializerOptions);
+            }
             if (createTorrentResponseData.NameOption.IsSet)
                 writer.WriteString("name", createTorrentResponseData.Name);
 

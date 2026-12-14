@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 **Hash** | **string** |  | [optional] 
 **TorrentId** | **long** |  | [optional] 
 **AuthId** | **string** |  | [optional] 
+**Details** | [**CreateTorrentResponseDataDetails**](CreateTorrentResponseDataDetails.md) |  | [optional] 
 **Name** | **string** |  | [optional] 
 **QueuedId** | **long** |  | [optional] 
 

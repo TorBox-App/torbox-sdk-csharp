@@ -99,6 +99,29 @@ namespace TorBox.Sdk.Api
         Task<IGetDownloadListApiResponse?> GetDownloadListOrDefaultAsync(Option<bool> bypassCache = default, Option<long> offset = default, Option<long> limit = default, Option<bool> files = default, Option<bool> active = default, Option<bool> cached = default, Option<bool> airlocked = default, Option<bool> hasTags = default, Option<List<string>> tag = default, Option<string> tagMatch = default, Option<List<string>> downloadState = default, Option<List<string>> progress = default, Option<List<string>> downloadSpeed = default, Option<List<string>> eta = default, Option<List<string>> size = default, Option<List<string>> type = default, Option<List<long>> torrentId = default, Option<List<long>> usenetId = default, Option<List<long>> webdlId = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Report Download
+        /// </summary>
+        /// <remarks>
+        /// ### Overview  Reports one of the user&#39;s downloads to the TorBox Safety team, for example because it contains malware, is missing files or does not work. The download is named by its &#x60;id&#x60; and &#x60;type&#x60;, and must belong to the user: an ID that does not exist, or that belongs to another user, returns a 404 &#x60;ITEM_NOT_FOUND&#x60;.  A user can have one open report per download. While an earlier report of the same download by the same user is still pending, another report returns a 409 &#x60;DUPLICATE_ITEM&#x60; and nothing is saved, whatever its reason. Once the TorBox Safety team has approved or rejected that report, the download can be reported again.  ### Reasons  &#x60;reason&#x60; must be one of:  - &#x60;not_working&#x60;  - &#x60;malware&#x60;  - &#x60;copyright&#x60;  - &#x60;slow_download&#x60;  - &#x60;illicit_content&#x60;  - &#x60;missing_files&#x60;  &#x60;reason&#x60; and &#x60;type&#x60; ignore case. Any other value, or a &#x60;comment&#x60; longer than 500 characters, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="downloadReportQuery"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IReportDownloadApiResponse"/>&gt;</returns>
+        Task<IReportDownloadApiResponse> ReportDownloadAsync(DownloadReportQuery downloadReportQuery, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Report Download
+        /// </summary>
+        /// <remarks>
+        /// ### Overview  Reports one of the user&#39;s downloads to the TorBox Safety team, for example because it contains malware, is missing files or does not work. The download is named by its &#x60;id&#x60; and &#x60;type&#x60;, and must belong to the user: an ID that does not exist, or that belongs to another user, returns a 404 &#x60;ITEM_NOT_FOUND&#x60;.  A user can have one open report per download. While an earlier report of the same download by the same user is still pending, another report returns a 409 &#x60;DUPLICATE_ITEM&#x60; and nothing is saved, whatever its reason. Once the TorBox Safety team has approved or rejected that report, the download can be reported again.  ### Reasons  &#x60;reason&#x60; must be one of:  - &#x60;not_working&#x60;  - &#x60;malware&#x60;  - &#x60;copyright&#x60;  - &#x60;slow_download&#x60;  - &#x60;illicit_content&#x60;  - &#x60;missing_files&#x60;  &#x60;reason&#x60; and &#x60;type&#x60; ignore case. Any other value, or a &#x60;comment&#x60; longer than 500 characters, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// </remarks>
+        /// <param name="downloadReportQuery"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IReportDownloadApiResponse"/>?&gt;</returns>
+        Task<IReportDownloadApiResponse?> ReportDownloadOrDefaultAsync(DownloadReportQuery downloadReportQuery, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Search Downloads
         /// </summary>
         /// <remarks>
@@ -162,6 +185,66 @@ namespace TorBox.Sdk.Api
         /// </summary>
         /// <returns></returns>
         bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 503 ServiceUnavailable
+        /// </summary>
+        /// <returns></returns>
+        bool IsServiceUnavailable { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IReportDownloadApiResponse"/>
+    /// </summary>
+    public interface IReportDownloadApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.ReportDownloadResponse?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IConflict<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 409 Conflict
+        /// </summary>
+        /// <returns></returns>
+        bool IsConflict { get; }
 
         /// <summary>
         /// Returns true if the response is 422 UnprocessableContent
@@ -265,6 +348,26 @@ namespace TorBox.Sdk.Api
         internal void ExecuteOnErrorGetDownloadList(Exception exception)
         {
             OnErrorGetDownloadList?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnReportDownload;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorReportDownload;
+
+        internal void ExecuteOnReportDownload(DownloadsApi.ReportDownloadApiResponse apiResponse)
+        {
+            OnReportDownload?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorReportDownload(Exception exception)
+        {
+            OnErrorReportDownload?.Invoke(this, new ExceptionEventArgs(exception));
         }
 
         /// <summary>
@@ -935,6 +1038,682 @@ namespace TorBox.Sdk.Api
                 } catch (Exception e)
                 {
                     OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? UnprocessableContent()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnUnprocessableContent(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultUnprocessableContent();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultUnprocessableContent()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? TooManyRequests()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnTooManyRequests(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultTooManyRequests();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultTooManyRequests()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnTooManyRequests(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? InternalServerError()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnInternalServerError(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultInternalServerError();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultInternalServerError()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnInternalServerError(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 503 ServiceUnavailable
+            /// </summary>
+            /// <returns></returns>
+            public bool IsServiceUnavailable => 503 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 503 ServiceUnavailable
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? ServiceUnavailable()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnServiceUnavailable(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultServiceUnavailable();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultServiceUnavailable()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsServiceUnavailable
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnServiceUnavailable(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 503 ServiceUnavailable and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryServiceUnavailable([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = ServiceUnavailable();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)503);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(RestLogEvents.ApiDeserializationFailed, exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatReportDownload(DownloadReportQuery downloadReportQuery);
+
+        /// <summary>
+        /// Validates the request parameters
+        /// </summary>
+        /// <param name="downloadReportQuery"></param>
+        /// <returns></returns>
+        private void ValidateReportDownload(DownloadReportQuery downloadReportQuery)
+        {
+            if (downloadReportQuery == null)
+                throw new ArgumentNullException(nameof(downloadReportQuery));
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="downloadReportQuery"></param>
+        private void AfterReportDownloadDefaultImplementation(IReportDownloadApiResponse apiResponseLocalVar, DownloadReportQuery downloadReportQuery)
+        {
+            bool suppressDefaultLog = false;
+            AfterReportDownload(ref suppressDefaultLog, apiResponseLocalVar, downloadReportQuery);
+            if (!suppressDefaultLog)
+                Logger.LogInformation(RestLogEvents.ApiRequestCompleted, "{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="downloadReportQuery"></param>
+        partial void AfterReportDownload(ref bool suppressDefaultLog, IReportDownloadApiResponse apiResponseLocalVar, DownloadReportQuery downloadReportQuery);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="downloadReportQuery"></param>
+        private void OnErrorReportDownloadDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, DownloadReportQuery downloadReportQuery)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorReportDownload(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, downloadReportQuery);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(RestLogEvents.ApiRequestFailed, exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="downloadReportQuery"></param>
+        partial void OnErrorReportDownload(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, DownloadReportQuery downloadReportQuery);
+
+        /// <summary>
+        /// Report Download ### Overview  Reports one of the user&#39;s downloads to the TorBox Safety team, for example because it contains malware, is missing files or does not work. The download is named by its &#x60;id&#x60; and &#x60;type&#x60;, and must belong to the user: an ID that does not exist, or that belongs to another user, returns a 404 &#x60;ITEM_NOT_FOUND&#x60;.  A user can have one open report per download. While an earlier report of the same download by the same user is still pending, another report returns a 409 &#x60;DUPLICATE_ITEM&#x60; and nothing is saved, whatever its reason. Once the TorBox Safety team has approved or rejected that report, the download can be reported again.  ### Reasons  &#x60;reason&#x60; must be one of:  - &#x60;not_working&#x60;  - &#x60;malware&#x60;  - &#x60;copyright&#x60;  - &#x60;slow_download&#x60;  - &#x60;illicit_content&#x60;  - &#x60;missing_files&#x60;  &#x60;reason&#x60; and &#x60;type&#x60; ignore case. Any other value, or a &#x60;comment&#x60; longer than 500 characters, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// </summary>
+        /// <param name="downloadReportQuery"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IReportDownloadApiResponse"/>&gt;</returns>
+        public async Task<IReportDownloadApiResponse?> ReportDownloadOrDefaultAsync(DownloadReportQuery downloadReportQuery, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await ReportDownloadAsync(downloadReportQuery, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Report Download ### Overview  Reports one of the user&#39;s downloads to the TorBox Safety team, for example because it contains malware, is missing files or does not work. The download is named by its &#x60;id&#x60; and &#x60;type&#x60;, and must belong to the user: an ID that does not exist, or that belongs to another user, returns a 404 &#x60;ITEM_NOT_FOUND&#x60;.  A user can have one open report per download. While an earlier report of the same download by the same user is still pending, another report returns a 409 &#x60;DUPLICATE_ITEM&#x60; and nothing is saved, whatever its reason. Once the TorBox Safety team has approved or rejected that report, the download can be reported again.  ### Reasons  &#x60;reason&#x60; must be one of:  - &#x60;not_working&#x60;  - &#x60;malware&#x60;  - &#x60;copyright&#x60;  - &#x60;slow_download&#x60;  - &#x60;illicit_content&#x60;  - &#x60;missing_files&#x60;  &#x60;reason&#x60; and &#x60;type&#x60; ignore case. Any other value, or a &#x60;comment&#x60; longer than 500 characters, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="downloadReportQuery"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IReportDownloadApiResponse"/>&gt;</returns>
+        public async Task<IReportDownloadApiResponse> ReportDownloadAsync(DownloadReportQuery downloadReportQuery, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                ValidateReportDownload(downloadReportQuery);
+
+                FormatReportDownload(downloadReportQuery);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/v1/api/downloads/report"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath.TrimEnd('/'), "/v1/api/downloads/report");
+
+                    httpRequestMessageLocalVar.Content = (downloadReportQuery as object) is TorBox.Sdk.Client.FileParameter fileParameterLocalVar
+                        ? httpRequestMessageLocalVar.Content = new StreamContent(fileParameterLocalVar.Content)
+                        : httpRequestMessageLocalVar.Content = new StringContent(JsonSerializer.Serialize(downloadReportQuery, _jsonSerializerOptions));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar1 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar1);
+
+                    bearerTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] contentTypes = new string[] {
+                        "application/json"
+                    };
+
+                    string? contentTypeLocalVar = ClientUtils.SelectHeaderContentType(contentTypes);
+
+                    if (contentTypeLocalVar != null && httpRequestMessageLocalVar.Content != null)
+                        httpRequestMessageLocalVar.Content.Headers.ContentType = new MediaTypeHeaderValue(contentTypeLocalVar);
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    IEnumerable<MediaTypeWithQualityHeaderValue> acceptHeaderValuesLocalVar = ClientUtils.SelectHeaderAcceptArray(acceptLocalVars);
+
+                    foreach (var acceptLocalVar in acceptHeaderValuesLocalVar)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(acceptLocalVar);
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Post;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ReportDownloadApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(Logger, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/v1/api/downloads/report", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterReportDownloadDefaultImplementation(apiResponseLocalVar, downloadReportQuery);
+
+                        Events.ExecuteOnReportDownload(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorReportDownloadDefaultImplementation(e, "/v1/api/downloads/report", uriBuilderLocalVar.Path, downloadReportQuery);
+                Events.ExecuteOnErrorReportDownload(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="ReportDownloadApiResponse"/>
+        /// </summary>
+        public partial class ReportDownloadApiResponse : TorBox.Sdk.Client.ApiResponse, IReportDownloadApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<DownloadsApi> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="ReportDownloadApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public ReportDownloadApiResponse(ILogger<DownloadsApi> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="ReportDownloadApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public ReportDownloadApiResponse(ILogger<DownloadsApi> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ReportDownloadResponse? Ok()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ReportDownloadResponse? result = null;
+                OnOk(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultOk();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ReportDownloadResponse? DefaultOk()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ReportDownloadResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnOk(ref bool suppressDefault, ref TorBox.Sdk.Model.ReportDownloadResponse? result);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out TorBox.Sdk.Model.ReportDownloadResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? Unauthorized()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnUnauthorized(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultUnauthorized();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultUnauthorized()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnUnauthorized(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? Forbidden()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnForbidden(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultForbidden();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultForbidden()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnForbidden(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? NotFound()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnNotFound(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultNotFound();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultNotFound()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnNotFound(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public bool IsConflict => 409 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 409 Conflict
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? Conflict()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnConflict(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultConflict();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultConflict()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsConflict
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnConflict(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 409 Conflict and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryConflict([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Conflict();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)409);
                 }
 
                 return result != null;

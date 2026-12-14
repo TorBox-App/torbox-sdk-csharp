@@ -39,14 +39,16 @@ namespace TorBox.Sdk.Model
         /// <param name="authId">authId</param>
         /// <param name="jdownloaderId">jdownloaderId</param>
         /// <param name="linkList">linkList</param>
+        /// <param name="details">details</param>
         [JsonConstructor]
-        public CreateWebDownloadResponseData(Option<string?> hash = default, Option<long?> webdownloadId = default, Option<string?> authId = default, Option<Object?> jdownloaderId = default, Option<List<string>?> linkList = default)
+        public CreateWebDownloadResponseData(Option<string?> hash = default, Option<long?> webdownloadId = default, Option<string?> authId = default, Option<Object?> jdownloaderId = default, Option<List<string>?> linkList = default, Option<CreateWebDownloadResponseDataDetails?> details = default)
         {
             HashOption = hash;
             WebdownloadIdOption = webdownloadId;
             AuthIdOption = authId;
             JdownloaderIdOption = jdownloaderId;
             LinkListOption = linkList;
+            DetailsOption = details;
             OnCreated();
         }
 
@@ -118,6 +120,19 @@ namespace TorBox.Sdk.Model
         public List<string>? LinkList { get { return this.LinkListOption.Value; } set { this.LinkListOption = new(value); } }
 
         /// <summary>
+        /// Used to track the state of Details
+        /// </summary>
+        [JsonIgnore]
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public Option<CreateWebDownloadResponseDataDetails?> DetailsOption { get; private set; }
+
+        /// <summary>
+        /// Gets or Sets Details
+        /// </summary>
+        [JsonPropertyName("details")]
+        public CreateWebDownloadResponseDataDetails? Details { get { return this.DetailsOption.Value; } set { this.DetailsOption = new(value); } }
+
+        /// <summary>
         /// Gets or Sets additional properties
         /// </summary>
         [JsonExtensionData]
@@ -136,6 +151,7 @@ namespace TorBox.Sdk.Model
             sb.Append("  AuthId: ").Append(AuthId).Append("\n");
             sb.Append("  JdownloaderId: ").Append(JdownloaderId).Append("\n");
             sb.Append("  LinkList: ").Append(LinkList).Append("\n");
+            sb.Append("  Details: ").Append(Details).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -189,6 +205,7 @@ namespace TorBox.Sdk.Model
             Option<string?> authId = default;
             Option<Object?> jdownloaderId = default;
             Option<List<string>?> linkList = default;
+            Option<CreateWebDownloadResponseDataDetails?> details = default;
 
             while (utf8JsonReader.Read())
             {
@@ -220,6 +237,9 @@ namespace TorBox.Sdk.Model
                         case "link_list":
                             linkList = new Option<List<string>?>(JsonSerializer.Deserialize<List<string>>(ref utf8JsonReader, jsonSerializerOptions)!);
                             break;
+                        case "details":
+                            details = new Option<CreateWebDownloadResponseDataDetails?>(JsonSerializer.Deserialize<CreateWebDownloadResponseDataDetails>(ref utf8JsonReader, jsonSerializerOptions)!);
+                            break;
                         default:
                             break;
                     }
@@ -238,7 +258,10 @@ namespace TorBox.Sdk.Model
             if (linkList.IsSet && linkList.Value == null)
                 throw new JsonException("Property is not nullable for class CreateWebDownloadResponseData: link_list.");
 
-            return new CreateWebDownloadResponseData(hash, webdownloadId, authId, jdownloaderId, linkList);
+            if (details.IsSet && details.Value == null)
+                throw new JsonException("Property is not nullable for class CreateWebDownloadResponseData: details.");
+
+            return new CreateWebDownloadResponseData(hash, webdownloadId, authId, jdownloaderId, linkList, details);
         }
 
         /// <summary>
@@ -275,6 +298,9 @@ namespace TorBox.Sdk.Model
             if (createWebDownloadResponseData.LinkListOption.IsSet && createWebDownloadResponseData.LinkList == null)
                 throw new JsonException("Cannot write null property CreateWebDownloadResponseData.LinkList to non-nullable JSON property 'link_list'.");
 
+            if (createWebDownloadResponseData.DetailsOption.IsSet && createWebDownloadResponseData.Details == null)
+                throw new JsonException("Cannot write null property CreateWebDownloadResponseData.Details to non-nullable JSON property 'details'.");
+
             if (createWebDownloadResponseData.HashOption.IsSet)
                 writer.WriteString("hash", createWebDownloadResponseData.Hash);
 
@@ -296,6 +322,11 @@ namespace TorBox.Sdk.Model
             {
                 writer.WritePropertyName("link_list");
                 JsonSerializer.Serialize(writer, createWebDownloadResponseData.LinkList, jsonSerializerOptions);
+            }
+            if (createWebDownloadResponseData.DetailsOption.IsSet)
+            {
+                writer.WritePropertyName("details");
+                JsonSerializer.Serialize(writer, createWebDownloadResponseData.Details, jsonSerializerOptions);
             }
         }
     }

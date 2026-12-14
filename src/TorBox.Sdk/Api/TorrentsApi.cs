@@ -134,9 +134,10 @@ namespace TorBox.Sdk.Api
         /// <param name="name">The name you want the torrent to be. Optional. (optional)</param>
         /// <param name="asQueued">Tells TorBox you want this torrent instantly queued. This is bypassed if user is on free plan, and will process the request as normal in this case. Optional. (optional, default to false)</param>
         /// <param name="addOnlyIfCached">Only adds the download if it is cached on TorBox. If not cached, it won&#39;t be added. (optional, default to false)</param>
+        /// <param name="details">Returns the torrent in data.details. A cached add returns the cached item. An uncached add returns what the database has right after the add, or null if it can&#39;t be read. Queued adds don&#39;t return it. Optional. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="ICreateTorrentApiResponse"/>&gt;</returns>
-        Task<ICreateTorrentApiResponse> CreateTorrentAsync(Option<TorBox.Sdk.Client.FileParameter?> file = default, Option<string?> magnet = default, Option<long?> seed = default, Option<bool?> allowZip = default, Option<string?> name = default, Option<bool?> asQueued = default, Option<bool?> addOnlyIfCached = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<ICreateTorrentApiResponse> CreateTorrentAsync(Option<TorBox.Sdk.Client.FileParameter?> file = default, Option<string?> magnet = default, Option<long?> seed = default, Option<bool?> allowZip = default, Option<string?> name = default, Option<bool?> asQueued = default, Option<bool?> addOnlyIfCached = default, Option<bool?> details = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Create Torrent
@@ -151,9 +152,10 @@ namespace TorBox.Sdk.Api
         /// <param name="name">The name you want the torrent to be. Optional. (optional)</param>
         /// <param name="asQueued">Tells TorBox you want this torrent instantly queued. This is bypassed if user is on free plan, and will process the request as normal in this case. Optional. (optional, default to false)</param>
         /// <param name="addOnlyIfCached">Only adds the download if it is cached on TorBox. If not cached, it won&#39;t be added. (optional, default to false)</param>
+        /// <param name="details">Returns the torrent in data.details. A cached add returns the cached item. An uncached add returns what the database has right after the add, or null if it can&#39;t be read. Queued adds don&#39;t return it. Optional. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="ICreateTorrentApiResponse"/>?&gt;</returns>
-        Task<ICreateTorrentApiResponse?> CreateTorrentOrDefaultAsync(Option<TorBox.Sdk.Client.FileParameter?> file = default, Option<string?> magnet = default, Option<long?> seed = default, Option<bool?> allowZip = default, Option<string?> name = default, Option<bool?> asQueued = default, Option<bool?> addOnlyIfCached = default, System.Threading.CancellationToken cancellationToken = default);
+        Task<ICreateTorrentApiResponse?> CreateTorrentOrDefaultAsync(Option<TorBox.Sdk.Client.FileParameter?> file = default, Option<string?> magnet = default, Option<long?> seed = default, Option<bool?> allowZip = default, Option<string?> name = default, Option<bool?> asQueued = default, Option<bool?> addOnlyIfCached = default, Option<bool?> details = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Edit Torrent Item
@@ -225,6 +227,33 @@ namespace TorBox.Sdk.Api
         /// <returns><see cref="Task"/>&lt;<see cref="IGetQueuedTorrentsApiResponse"/>?&gt;</returns>
         [Obsolete]
         Task<IGetQueuedTorrentsApiResponse?> GetQueuedTorrentsOrDefaultAsync(System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Torrent
+        /// </summary>
+        /// <remarks>
+        /// ### Overview  Gets one of the user&#39;s torrents by its id. The &#x60;data&#x60; key is that torrent as an object, with the same fields as an item of _Get Torrent List_. A torrent that does not exist, or that belongs to another user, answers 404 with &#x60;success&#x60; true and &#x60;data&#x60; null.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the torrent to get. A positive whole number. Required.</param>
+        /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Optional. (optional, default to false)</param>
+        /// <param name="files">Whether to include the torrent&#39;s files. With false, &#x60;files&#x60; and &#x60;expires_at&#x60; are left out. Default is true. Optional. (optional, default to true)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetTorrentApiResponse"/>&gt;</returns>
+        Task<IGetTorrentApiResponse> GetTorrentAsync(long id, Option<bool> bypassCache = default, Option<bool> files = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get Torrent
+        /// </summary>
+        /// <remarks>
+        /// ### Overview  Gets one of the user&#39;s torrents by its id. The &#x60;data&#x60; key is that torrent as an object, with the same fields as an item of _Get Torrent List_. A torrent that does not exist, or that belongs to another user, answers 404 with &#x60;success&#x60; true and &#x60;data&#x60; null.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// </remarks>
+        /// <param name="id">The id of the torrent to get. A positive whole number. Required.</param>
+        /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Optional. (optional, default to false)</param>
+        /// <param name="files">Whether to include the torrent&#39;s files. With false, &#x60;files&#x60; and &#x60;expires_at&#x60; are left out. Default is true. Optional. (optional, default to true)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetTorrentApiResponse"/>?&gt;</returns>
+        Task<IGetTorrentApiResponse?> GetTorrentOrDefaultAsync(long id, Option<bool> bypassCache = default, Option<bool> files = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get Torrent Cached Availability
@@ -348,10 +377,10 @@ namespace TorBox.Sdk.Api
         /// Get Torrent List
         /// </summary>
         /// <remarks>
-        /// ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of torrents. With an &#x60;id&#x60;, it is that one torrent as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a torrent is returned only when it matches all of them. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching torrents, so a filtered request returns at most &#x60;limit&#x60; torrents.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a torrent needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60;, &#x60;size&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60; and &#x60;ratio&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns torrents with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; and &#x60;ratio&#x60; accept decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A torrent with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  The &#x60;data&#x60; key is a list of torrents. To get one torrent by its id, use _Get Torrent_ (&#x60;/v1/api/torrents/myitem&#x60;). &#x60;id&#x60; is deprecated: it still answers that one torrent as an object, not a list.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a torrent is returned only when it matches all of them. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching torrents, so a filtered request returns at most &#x60;limit&#x60; torrents.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a torrent needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60;, &#x60;size&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60; and &#x60;ratio&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns torrents with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; and &#x60;ratio&#x60; accept decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A torrent with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">Determines the torrent requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
+        /// <param name="id">Deprecated, use /v1/api/torrents/myitem. Returns that one torrent as an object rather than a list. Filters are ignored. Optional. (optional)</param>
         /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)</param>
         /// <param name="offset">Determines the offset of items to get from the database. With filters, it skips that many matching torrents. Default is 0. Optional. (optional, default to 0)</param>
         /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000)</param>
@@ -382,9 +411,9 @@ namespace TorBox.Sdk.Api
         /// Get Torrent List
         /// </summary>
         /// <remarks>
-        /// ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of torrents. With an &#x60;id&#x60;, it is that one torrent as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a torrent is returned only when it matches all of them. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching torrents, so a filtered request returns at most &#x60;limit&#x60; torrents.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a torrent needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60;, &#x60;size&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60; and &#x60;ratio&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns torrents with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; and &#x60;ratio&#x60; accept decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A torrent with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  The &#x60;data&#x60; key is a list of torrents. To get one torrent by its id, use _Get Torrent_ (&#x60;/v1/api/torrents/myitem&#x60;). &#x60;id&#x60; is deprecated: it still answers that one torrent as an object, not a list.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a torrent is returned only when it matches all of them. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching torrents, so a filtered request returns at most &#x60;limit&#x60; torrents.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a torrent needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60;, &#x60;size&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60; and &#x60;ratio&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns torrents with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; and &#x60;ratio&#x60; accept decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A torrent with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </remarks>
-        /// <param name="id">Determines the torrent requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
+        /// <param name="id">Deprecated, use /v1/api/torrents/myitem. Returns that one torrent as an object rather than a list. Filters are ignored. Optional. (optional)</param>
         /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)</param>
         /// <param name="offset">Determines the offset of items to get from the database. With filters, it skips that many matching torrents. Default is 0. Optional. (optional, default to 0)</param>
         /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000)</param>
@@ -918,6 +947,60 @@ namespace TorBox.Sdk.Api
         /// </summary>
         /// <returns></returns>
         bool IsInternalServerError { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IGetTorrentApiResponse"/>
+    /// </summary>
+    public interface IGetTorrentApiResponse : TorBox.Sdk.Client.IApiResponse, IOk<TorBox.Sdk.Model.GetTorrentResponse?>, IUnauthorized<TorBox.Sdk.Model.ApiError?>, IForbidden<TorBox.Sdk.Model.ApiError?>, INotFound<TorBox.Sdk.Model.ApiError?>, IUnprocessableContent<TorBox.Sdk.Model.ApiError?>, ITooManyRequests<TorBox.Sdk.Model.ApiError?>, IInternalServerError<TorBox.Sdk.Model.ApiError?>, IServiceUnavailable<TorBox.Sdk.Model.ApiError?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 401 Unauthorized
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnauthorized { get; }
+
+        /// <summary>
+        /// Returns true if the response is 403 Forbidden
+        /// </summary>
+        /// <returns></returns>
+        bool IsForbidden { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+
+        /// <summary>
+        /// Returns true if the response is 429 TooManyRequests
+        /// </summary>
+        /// <returns></returns>
+        bool IsTooManyRequests { get; }
+
+        /// <summary>
+        /// Returns true if the response is 500 InternalServerError
+        /// </summary>
+        /// <returns></returns>
+        bool IsInternalServerError { get; }
+
+        /// <summary>
+        /// Returns true if the response is 503 ServiceUnavailable
+        /// </summary>
+        /// <returns></returns>
+        bool IsServiceUnavailable { get; }
     }
 
     /// <summary>
@@ -1513,6 +1596,26 @@ namespace TorBox.Sdk.Api
         internal void ExecuteOnErrorGetQueuedTorrents(Exception exception)
         {
             OnErrorGetQueuedTorrents?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnGetTorrent;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorGetTorrent;
+
+        internal void ExecuteOnGetTorrent(TorrentsApi.GetTorrentApiResponse apiResponse)
+        {
+            OnGetTorrent?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorGetTorrent(Exception exception)
+        {
+            OnErrorGetTorrent?.Invoke(this, new ExceptionEventArgs(exception));
         }
 
         /// <summary>
@@ -3627,7 +3730,7 @@ namespace TorBox.Sdk.Api
             partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
         }
 
-        partial void FormatCreateTorrent(ref Option<TorBox.Sdk.Client.FileParameter?> file, ref Option<string?> magnet, ref Option<long?> seed, ref Option<bool?> allowZip, ref Option<string?> name, ref Option<bool?> asQueued, ref Option<bool?> addOnlyIfCached);
+        partial void FormatCreateTorrent(ref Option<TorBox.Sdk.Client.FileParameter?> file, ref Option<string?> magnet, ref Option<long?> seed, ref Option<bool?> allowZip, ref Option<string?> name, ref Option<bool?> asQueued, ref Option<bool?> addOnlyIfCached, ref Option<bool?> details);
 
         /// <summary>
         /// Processes the server response
@@ -3640,10 +3743,11 @@ namespace TorBox.Sdk.Api
         /// <param name="name"></param>
         /// <param name="asQueued"></param>
         /// <param name="addOnlyIfCached"></param>
-        private void AfterCreateTorrentDefaultImplementation(ICreateTorrentApiResponse apiResponseLocalVar, Option<TorBox.Sdk.Client.FileParameter?> file, Option<string?> magnet, Option<long?> seed, Option<bool?> allowZip, Option<string?> name, Option<bool?> asQueued, Option<bool?> addOnlyIfCached)
+        /// <param name="details"></param>
+        private void AfterCreateTorrentDefaultImplementation(ICreateTorrentApiResponse apiResponseLocalVar, Option<TorBox.Sdk.Client.FileParameter?> file, Option<string?> magnet, Option<long?> seed, Option<bool?> allowZip, Option<string?> name, Option<bool?> asQueued, Option<bool?> addOnlyIfCached, Option<bool?> details)
         {
             bool suppressDefaultLog = false;
-            AfterCreateTorrent(ref suppressDefaultLog, apiResponseLocalVar, file, magnet, seed, allowZip, name, asQueued, addOnlyIfCached);
+            AfterCreateTorrent(ref suppressDefaultLog, apiResponseLocalVar, file, magnet, seed, allowZip, name, asQueued, addOnlyIfCached, details);
             if (!suppressDefaultLog)
                 Logger.LogInformation(RestLogEvents.ApiRequestCompleted, "{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -3660,7 +3764,8 @@ namespace TorBox.Sdk.Api
         /// <param name="name"></param>
         /// <param name="asQueued"></param>
         /// <param name="addOnlyIfCached"></param>
-        partial void AfterCreateTorrent(ref bool suppressDefaultLog, ICreateTorrentApiResponse apiResponseLocalVar, Option<TorBox.Sdk.Client.FileParameter?> file, Option<string?> magnet, Option<long?> seed, Option<bool?> allowZip, Option<string?> name, Option<bool?> asQueued, Option<bool?> addOnlyIfCached);
+        /// <param name="details"></param>
+        partial void AfterCreateTorrent(ref bool suppressDefaultLog, ICreateTorrentApiResponse apiResponseLocalVar, Option<TorBox.Sdk.Client.FileParameter?> file, Option<string?> magnet, Option<long?> seed, Option<bool?> allowZip, Option<string?> name, Option<bool?> asQueued, Option<bool?> addOnlyIfCached, Option<bool?> details);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -3675,10 +3780,11 @@ namespace TorBox.Sdk.Api
         /// <param name="name"></param>
         /// <param name="asQueued"></param>
         /// <param name="addOnlyIfCached"></param>
-        private void OnErrorCreateTorrentDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<TorBox.Sdk.Client.FileParameter?> file, Option<string?> magnet, Option<long?> seed, Option<bool?> allowZip, Option<string?> name, Option<bool?> asQueued, Option<bool?> addOnlyIfCached)
+        /// <param name="details"></param>
+        private void OnErrorCreateTorrentDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<TorBox.Sdk.Client.FileParameter?> file, Option<string?> magnet, Option<long?> seed, Option<bool?> allowZip, Option<string?> name, Option<bool?> asQueued, Option<bool?> addOnlyIfCached, Option<bool?> details)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorCreateTorrent(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, file, magnet, seed, allowZip, name, asQueued, addOnlyIfCached);
+            OnErrorCreateTorrent(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, file, magnet, seed, allowZip, name, asQueued, addOnlyIfCached, details);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(RestLogEvents.ApiRequestFailed, exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -3697,7 +3803,8 @@ namespace TorBox.Sdk.Api
         /// <param name="name"></param>
         /// <param name="asQueued"></param>
         /// <param name="addOnlyIfCached"></param>
-        partial void OnErrorCreateTorrent(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<TorBox.Sdk.Client.FileParameter?> file, Option<string?> magnet, Option<long?> seed, Option<bool?> allowZip, Option<string?> name, Option<bool?> asQueued, Option<bool?> addOnlyIfCached);
+        /// <param name="details"></param>
+        partial void OnErrorCreateTorrent(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<TorBox.Sdk.Client.FileParameter?> file, Option<string?> magnet, Option<long?> seed, Option<bool?> allowZip, Option<string?> name, Option<bool?> asQueued, Option<bool?> addOnlyIfCached, Option<bool?> details);
 
         /// <summary>
         /// Create Torrent ### Overview  Creates a torrent under your account. Simply send **either** a magnet link, or a torrent file. Once they have been checked, they will begin downloading assuming your account has available active download slots, and they aren&#39;t too large.  ### Rate Limits  This endpoint has two limits that apply at the same time:  - **300 requests per minute:** a shared ceiling that _every_ request counts against, whether the torrent is cached or uncached.  - **60 uncached torrents per hour:** an additional, stricter limit that only uncached torrents count against. A request sent with &#x60;add_only_if_cached&#x60; is not counted, because it adds nothing when the torrent is not cached. It is counted when it is also sent with &#x60;as_queued&#x60;, because a queued torrent is added whether it is cached or not.   The important thing is that cached and uncached requests both draw from the same 300/min pool, but uncached requests _also_ draw from their own separate 60/hour pool. An uncached request therefore counts twice: once against the per-minute limit, and once against the per-hour uncached limit.  **Example:** In a single minute you add 250 cached + 50 uncached torrents. That&#39;s 300 total, so you&#39;ve hit the per-minute limit for that minute. But those 50 uncached torrents also came out of your 60/hour uncached budget, leaving only **10 uncached torrents** for the remaining 59 minutes of that hour. (You could still add plenty more _cached_ torrents during that hour, since cached requests aren&#39;t capped hourly: only by the 300/min ceiling.)  ### Authorization  Requires an API key using the Authorization Bearer Header. 
@@ -3709,13 +3816,14 @@ namespace TorBox.Sdk.Api
         /// <param name="name">The name you want the torrent to be. Optional. (optional)</param>
         /// <param name="asQueued">Tells TorBox you want this torrent instantly queued. This is bypassed if user is on free plan, and will process the request as normal in this case. Optional. (optional, default to false)</param>
         /// <param name="addOnlyIfCached">Only adds the download if it is cached on TorBox. If not cached, it won&#39;t be added. (optional, default to false)</param>
+        /// <param name="details">Returns the torrent in data.details. A cached add returns the cached item. An uncached add returns what the database has right after the add, or null if it can&#39;t be read. Queued adds don&#39;t return it. Optional. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="ICreateTorrentApiResponse"/>&gt;</returns>
-        public async Task<ICreateTorrentApiResponse?> CreateTorrentOrDefaultAsync(Option<TorBox.Sdk.Client.FileParameter?> file = default, Option<string?> magnet = default, Option<long?> seed = default, Option<bool?> allowZip = default, Option<string?> name = default, Option<bool?> asQueued = default, Option<bool?> addOnlyIfCached = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<ICreateTorrentApiResponse?> CreateTorrentOrDefaultAsync(Option<TorBox.Sdk.Client.FileParameter?> file = default, Option<string?> magnet = default, Option<long?> seed = default, Option<bool?> allowZip = default, Option<string?> name = default, Option<bool?> asQueued = default, Option<bool?> addOnlyIfCached = default, Option<bool?> details = default, System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await CreateTorrentAsync(file, magnet, seed, allowZip, name, asQueued, addOnlyIfCached, cancellationToken).ConfigureAwait(false);
+                return await CreateTorrentAsync(file, magnet, seed, allowZip, name, asQueued, addOnlyIfCached, details, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -3734,15 +3842,16 @@ namespace TorBox.Sdk.Api
         /// <param name="name">The name you want the torrent to be. Optional. (optional)</param>
         /// <param name="asQueued">Tells TorBox you want this torrent instantly queued. This is bypassed if user is on free plan, and will process the request as normal in this case. Optional. (optional, default to false)</param>
         /// <param name="addOnlyIfCached">Only adds the download if it is cached on TorBox. If not cached, it won&#39;t be added. (optional, default to false)</param>
+        /// <param name="details">Returns the torrent in data.details. A cached add returns the cached item. An uncached add returns what the database has right after the add, or null if it can&#39;t be read. Queued adds don&#39;t return it. Optional. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns><see cref="Task"/>&lt;<see cref="ICreateTorrentApiResponse"/>&gt;</returns>
-        public async Task<ICreateTorrentApiResponse> CreateTorrentAsync(Option<TorBox.Sdk.Client.FileParameter?> file = default, Option<string?> magnet = default, Option<long?> seed = default, Option<bool?> allowZip = default, Option<string?> name = default, Option<bool?> asQueued = default, Option<bool?> addOnlyIfCached = default, System.Threading.CancellationToken cancellationToken = default)
+        public async Task<ICreateTorrentApiResponse> CreateTorrentAsync(Option<TorBox.Sdk.Client.FileParameter?> file = default, Option<string?> magnet = default, Option<long?> seed = default, Option<bool?> allowZip = default, Option<string?> name = default, Option<bool?> asQueued = default, Option<bool?> addOnlyIfCached = default, Option<bool?> details = default, System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                FormatCreateTorrent(ref file, ref magnet, ref seed, ref allowZip, ref name, ref asQueued, ref addOnlyIfCached);
+                FormatCreateTorrent(ref file, ref magnet, ref seed, ref allowZip, ref name, ref asQueued, ref addOnlyIfCached, ref details);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -3783,6 +3892,9 @@ namespace TorBox.Sdk.Api
 
                     if (addOnlyIfCached.IsSet)
                         formParameterLocalVars.Add(new KeyValuePair<string, string?>("add_only_if_cached", ClientUtils.ParameterToString(addOnlyIfCached.Value)));
+
+                    if (details.IsSet)
+                        formParameterLocalVars.Add(new KeyValuePair<string, string?>("details", ClientUtils.ParameterToString(details.Value)));
 
                     foreach (var formParamLocalVar in formParameterLocalVars)
                         multipartContentLocalVar.Add(new StringContent(formParamLocalVar.Value ?? string.Empty), formParamLocalVar.Key);
@@ -3826,7 +3938,7 @@ namespace TorBox.Sdk.Api
                             }
                         }
 
-                        AfterCreateTorrentDefaultImplementation(apiResponseLocalVar, file, magnet, seed, allowZip, name, asQueued, addOnlyIfCached);
+                        AfterCreateTorrentDefaultImplementation(apiResponseLocalVar, file, magnet, seed, allowZip, name, asQueued, addOnlyIfCached, details);
 
                         Events.ExecuteOnCreateTorrent(apiResponseLocalVar);
 
@@ -3840,7 +3952,7 @@ namespace TorBox.Sdk.Api
             }
             catch(Exception e)
             {
-                OnErrorCreateTorrentDefaultImplementation(e, "/v1/api/torrents/createtorrent", uriBuilderLocalVar.Path, file, magnet, seed, allowZip, name, asQueued, addOnlyIfCached);
+                OnErrorCreateTorrentDefaultImplementation(e, "/v1/api/torrents/createtorrent", uriBuilderLocalVar.Path, file, magnet, seed, allowZip, name, asQueued, addOnlyIfCached, details);
                 Events.ExecuteOnErrorCreateTorrent(e);
                 throw;
             }
@@ -6178,6 +6290,630 @@ namespace TorBox.Sdk.Api
                 } catch (Exception e)
                 {
                     OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(RestLogEvents.ApiDeserializationFailed, exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatGetTorrent(ref long id, ref Option<bool> bypassCache, ref Option<bool> files);
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="id"></param>
+        /// <param name="bypassCache"></param>
+        /// <param name="files"></param>
+        private void AfterGetTorrentDefaultImplementation(IGetTorrentApiResponse apiResponseLocalVar, long id, Option<bool> bypassCache, Option<bool> files)
+        {
+            bool suppressDefaultLog = false;
+            AfterGetTorrent(ref suppressDefaultLog, apiResponseLocalVar, id, bypassCache, files);
+            if (!suppressDefaultLog)
+                Logger.LogInformation(RestLogEvents.ApiRequestCompleted, "{0,-9} | {1} | {2}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="id"></param>
+        /// <param name="bypassCache"></param>
+        /// <param name="files"></param>
+        partial void AfterGetTorrent(ref bool suppressDefaultLog, IGetTorrentApiResponse apiResponseLocalVar, long id, Option<bool> bypassCache, Option<bool> files);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="id"></param>
+        /// <param name="bypassCache"></param>
+        /// <param name="files"></param>
+        private void OnErrorGetTorrentDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, long id, Option<bool> bypassCache, Option<bool> files)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorGetTorrent(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, id, bypassCache, files);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(RestLogEvents.ApiRequestFailed, exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="id"></param>
+        /// <param name="bypassCache"></param>
+        /// <param name="files"></param>
+        partial void OnErrorGetTorrent(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, long id, Option<bool> bypassCache, Option<bool> files);
+
+        /// <summary>
+        /// Get Torrent ### Overview  Gets one of the user&#39;s torrents by its id. The &#x60;data&#x60; key is that torrent as an object, with the same fields as an item of _Get Torrent List_. A torrent that does not exist, or that belongs to another user, answers 404 with &#x60;success&#x60; true and &#x60;data&#x60; null.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// </summary>
+        /// <param name="id">The id of the torrent to get. A positive whole number. Required.</param>
+        /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Optional. (optional, default to false)</param>
+        /// <param name="files">Whether to include the torrent&#39;s files. With false, &#x60;files&#x60; and &#x60;expires_at&#x60; are left out. Default is true. Optional. (optional, default to true)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetTorrentApiResponse"/>&gt;</returns>
+        public async Task<IGetTorrentApiResponse?> GetTorrentOrDefaultAsync(long id, Option<bool> bypassCache = default, Option<bool> files = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await GetTorrentAsync(id, bypassCache, files, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Get Torrent ### Overview  Gets one of the user&#39;s torrents by its id. The &#x60;data&#x60; key is that torrent as an object, with the same fields as an item of _Get Torrent List_. A torrent that does not exist, or that belongs to another user, answers 404 with &#x60;success&#x60; true and &#x60;data&#x60; null.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the torrent to get. A positive whole number. Required.</param>
+        /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Optional. (optional, default to false)</param>
+        /// <param name="files">Whether to include the torrent&#39;s files. With false, &#x60;files&#x60; and &#x60;expires_at&#x60; are left out. Default is true. Optional. (optional, default to true)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetTorrentApiResponse"/>&gt;</returns>
+        public async Task<IGetTorrentApiResponse> GetTorrentAsync(long id, Option<bool> bypassCache = default, Option<bool> files = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                FormatGetTorrent(ref id, ref bypassCache, ref files);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/v1/api/torrents/myitem"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath.TrimEnd('/'), "/v1/api/torrents/myitem");
+
+                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
+
+                    parseQueryStringLocalVar["id"] = ClientUtils.ParameterToString(id);
+
+                    if (bypassCache.IsSet)
+                        parseQueryStringLocalVar["bypass_cache"] = ClientUtils.ParameterToString(bypassCache.Value);
+
+                    if (files.IsSet)
+                        parseQueryStringLocalVar["files"] = ClientUtils.ParameterToString(files.Value);
+
+                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar1 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar1);
+
+                    bearerTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    IEnumerable<MediaTypeWithQualityHeaderValue> acceptHeaderValuesLocalVar = ClientUtils.SelectHeaderAcceptArray(acceptLocalVars);
+
+                    foreach (var acceptLocalVar in acceptHeaderValuesLocalVar)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(acceptLocalVar);
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        GetTorrentApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(Logger, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/v1/api/torrents/myitem", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterGetTorrentDefaultImplementation(apiResponseLocalVar, id, bypassCache, files);
+
+                        Events.ExecuteOnGetTorrent(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorGetTorrentDefaultImplementation(e, "/v1/api/torrents/myitem", uriBuilderLocalVar.Path, id, bypassCache, files);
+                Events.ExecuteOnErrorGetTorrent(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="GetTorrentApiResponse"/>
+        /// </summary>
+        public partial class GetTorrentApiResponse : TorBox.Sdk.Client.ApiResponse, IGetTorrentApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<TorrentsApi> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="GetTorrentApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetTorrentApiResponse(ILogger<TorrentsApi> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="GetTorrentApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetTorrentApiResponse(ILogger<TorrentsApi> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.GetTorrentResponse? Ok()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.GetTorrentResponse? result = null;
+                OnOk(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultOk();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.GetTorrentResponse? DefaultOk()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.GetTorrentResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnOk(ref bool suppressDefault, ref TorBox.Sdk.Model.GetTorrentResponse? result);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out TorBox.Sdk.Model.GetTorrentResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnauthorized => 401 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 401 Unauthorized
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? Unauthorized()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnUnauthorized(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultUnauthorized();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultUnauthorized()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsUnauthorized
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnUnauthorized(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 401 Unauthorized and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnauthorized([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Unauthorized();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)401);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public bool IsForbidden => 403 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 403 Forbidden
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? Forbidden()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnForbidden(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultForbidden();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultForbidden()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsForbidden
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnForbidden(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 403 Forbidden and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryForbidden([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Forbidden();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)403);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? NotFound()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnNotFound(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultNotFound();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultNotFound()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsNotFound
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnNotFound(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryNotFound([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = NotFound();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)404);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? UnprocessableContent()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnUnprocessableContent(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultUnprocessableContent();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultUnprocessableContent()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnUnprocessableContent(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public bool IsTooManyRequests => 429 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 429 TooManyRequests
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? TooManyRequests()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnTooManyRequests(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultTooManyRequests();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultTooManyRequests()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsTooManyRequests
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnTooManyRequests(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 429 TooManyRequests and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryTooManyRequests([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = TooManyRequests();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)429);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public bool IsInternalServerError => 500 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 500 InternalServerError
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? InternalServerError()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnInternalServerError(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultInternalServerError();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultInternalServerError()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsInternalServerError
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnInternalServerError(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 500 InternalServerError and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryInternalServerError([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = InternalServerError();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)500);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 503 ServiceUnavailable
+            /// </summary>
+            /// <returns></returns>
+            public bool IsServiceUnavailable => 503 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 503 ServiceUnavailable
+            /// </summary>
+            /// <returns></returns>
+            public TorBox.Sdk.Model.ApiError? ServiceUnavailable()
+            {
+                bool suppressDefault = false;
+                TorBox.Sdk.Model.ApiError? result = null;
+                OnServiceUnavailable(ref suppressDefault, ref result);
+                if (!suppressDefault)
+                    result = DefaultServiceUnavailable();
+                return result;
+            }
+
+            private TorBox.Sdk.Model.ApiError? DefaultServiceUnavailable()
+            {
+                // NOTICE: Consider this AsModel template deprecated. Implement the appropriate partial method instead
+                return IsServiceUnavailable
+                    ? System.Text.Json.JsonSerializer.Deserialize<TorBox.Sdk.Model.ApiError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            partial void OnServiceUnavailable(ref bool suppressDefault, ref TorBox.Sdk.Model.ApiError? result);
+
+            /// <summary>
+            /// Returns true if the response is 503 ServiceUnavailable and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryServiceUnavailable([NotNullWhen(true)]out TorBox.Sdk.Model.ApiError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = ServiceUnavailable();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)503);
                 }
 
                 return result != null;
@@ -8898,9 +9634,9 @@ namespace TorBox.Sdk.Api
         partial void OnErrorGetTorrentList(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<long> id, Option<bool> bypassCache, Option<long> offset, Option<long> limit, Option<bool> files, Option<bool> active, Option<bool> cached, Option<bool> airlocked, Option<bool> hasTags, Option<List<string>> tag, Option<string> tagMatch, Option<List<string>> downloadState, Option<List<string>> progress, Option<List<string>> downloadSpeed, Option<List<string>> eta, Option<List<string>> size, Option<bool> varPrivate, Option<bool> seed, Option<bool> hasMagnet, Option<List<string>> seeds, Option<List<string>> peers, Option<List<string>> uploadSpeed, Option<List<string>> ratio);
 
         /// <summary>
-        /// Get Torrent List ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of torrents. With an &#x60;id&#x60;, it is that one torrent as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a torrent is returned only when it matches all of them. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching torrents, so a filtered request returns at most &#x60;limit&#x60; torrents.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a torrent needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60;, &#x60;size&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60; and &#x60;ratio&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns torrents with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; and &#x60;ratio&#x60; accept decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A torrent with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// Get Torrent List ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  The &#x60;data&#x60; key is a list of torrents. To get one torrent by its id, use _Get Torrent_ (&#x60;/v1/api/torrents/myitem&#x60;). &#x60;id&#x60; is deprecated: it still answers that one torrent as an object, not a list.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a torrent is returned only when it matches all of them. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching torrents, so a filtered request returns at most &#x60;limit&#x60; torrents.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a torrent needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60;, &#x60;size&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60; and &#x60;ratio&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns torrents with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; and &#x60;ratio&#x60; accept decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A torrent with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </summary>
-        /// <param name="id">Determines the torrent requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
+        /// <param name="id">Deprecated, use /v1/api/torrents/myitem. Returns that one torrent as an object rather than a list. Filters are ignored. Optional. (optional)</param>
         /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)</param>
         /// <param name="offset">Determines the offset of items to get from the database. With filters, it skips that many matching torrents. Default is 0. Optional. (optional, default to 0)</param>
         /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000)</param>
@@ -8938,10 +9674,10 @@ namespace TorBox.Sdk.Api
         }
 
         /// <summary>
-        /// Get Torrent List ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of torrents. With an &#x60;id&#x60;, it is that one torrent as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a torrent is returned only when it matches all of them. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching torrents, so a filtered request returns at most &#x60;limit&#x60; torrents.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a torrent needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60;, &#x60;size&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60; and &#x60;ratio&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns torrents with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; and &#x60;ratio&#x60; accept decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A torrent with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+        /// Get Torrent List ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  The &#x60;data&#x60; key is a list of torrents. To get one torrent by its id, use _Get Torrent_ (&#x60;/v1/api/torrents/myitem&#x60;). &#x60;id&#x60; is deprecated: it still answers that one torrent as an object, not a list.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a torrent is returned only when it matches all of them. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching torrents, so a filtered request returns at most &#x60;limit&#x60; torrents.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a torrent needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60;, &#x60;size&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60; and &#x60;ratio&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns torrents with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; and &#x60;ratio&#x60; accept decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A torrent with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 &#x60;VALIDATION_ERROR&#x60;, with each problem in &#x60;data&#x60;.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">Determines the torrent requested, will return an object rather than list. Filters are ignored. Optional. (optional)</param>
+        /// <param name="id">Deprecated, use /v1/api/torrents/myitem. Returns that one torrent as an object rather than a list. Filters are ignored. Optional. (optional)</param>
         /// <param name="bypassCache">Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)</param>
         /// <param name="offset">Determines the offset of items to get from the database. With filters, it skips that many matching torrents. Default is 0. Optional. (optional, default to 0)</param>
         /// <param name="limit">Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000)</param>
